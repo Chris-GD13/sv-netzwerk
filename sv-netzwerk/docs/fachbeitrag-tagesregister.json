@@ -250,16 +250,19 @@
         "title": "Feuchte Kelleraußenwand nach Starkregen: Eintrittspfad und Folgeschaden trennen",
         "slug": "feuchte-kelleraussenwand-starkregen-eintrittspfad-folgeschaden",
         "url": "https://www.sv-netzwerk.eu/fachwissen/feuchte-kelleraussenwand-starkregen-eintrittspfad-folgeschaden/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261129-0600",
-        "reserved_at": "2026-11-29T05:00:00.000Z"
+        "reserved_at": "2026-11-29T05:00:00.000Z",
+        "commit": "b2eae8c3a303606b01052d8039a2116a96b82569",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/46229664718",
+        "verified_at": "2026-11-29T06:03:30Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-11-29T05:00:00.000Z",
+  "updated_at": "2026-11-29T06:03:30Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
