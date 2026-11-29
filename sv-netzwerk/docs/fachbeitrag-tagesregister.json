@@ -258,11 +258,13 @@
         "verified_at": "2026-11-29T06:03:30Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "published-verified",
+        "permalink": "https://linkedin.com/feed/update/urn:li:share:7532752284871471104",
+        "verified_at": "2026-11-29T10:29:11.536Z"
       }
     }
   },
-  "updated_at": "2026-11-29T06:03:30Z",
+  "updated_at": "2026-11-29T10:29:11.536Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
