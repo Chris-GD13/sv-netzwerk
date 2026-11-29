@@ -61,6 +61,13 @@ Für die Kostenprüfung müssen Ursache, betroffene Fläche, Maßnahme und Wiede
 
 Ob und in welchem Umfang Leistungen versichert sind, richtet sich nach dem konkreten Vertrag und den festgestellten Umständen. Der technische Befund ist deshalb klar von der versicherungsrechtlichen Deckungsentscheidung zu trennen. Die gesetzlichen Grundsätze der erforderlichen Wiederherstellung und der Schadenminderung geben keine pauschale Deckungszusage für jede Sanierungsposition.
 
+
+## Prüffähige Dokumentation
+
+Für die Akte sollten die Feststellungen so geordnet sein, dass ein Dritter den Ablauf auch ohne Ortstermin nachvollziehen kann. Dazu gehören Datum und Dauer des Niederschlagsereignisses, bekannte Warnlagen, der Zeitpunkt der ersten Feststellung, Wasserstände, Fotos vor und nach der Erstmaßnahme sowie die betroffenen Räume und Wandabschnitte. Ergänzend sind Angaben zu früheren Feuchteproblemen, vorhandenen Abdichtungen, Rückstausicherungen und bereits ausgeführten Reparaturen festzuhalten.
+
+Wenn der Befund nicht mehr vollständig erhalten ist, muss diese Einschränkung ausdrücklich benannt werden. Nachträgliches Abpumpen, Reinigen, Öffnen oder Trocknen kann Spuren verändern. Der Bericht sollte deshalb zwischen ursprünglicher Feststellung, späterer Veränderung und eigener technischer Bewertung unterscheiden. So bleibt erkennbar, welche Aussagen unmittelbar belegt sind und welche nur als plausible Arbeitshypothese weiter geprüft werden müssen.
+
 ## Fazit
 
 Bei einer feuchten Kelleraußenwand nach Starkregen entscheidet nicht die sichtbare Verfärbung allein. Erst die Verbindung aus Gelände, Wasserführung, Außen- und Innenbefund, zeitlicher Einordnung, geeigneter Messung und nachvollziehbarer Kostenabgrenzung zeigt, welcher Schadenweg plausibel ist und welche Sanierung technisch erforderlich bleibt.
