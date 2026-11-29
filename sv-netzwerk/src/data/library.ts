@@ -1552,6 +1552,16 @@ export const library: LibraryItem[] = [
     date: '2026-07-01',
     type: 'article',
   },
+  {
+    title: 'Feuchte Kelleraußenwand nach Starkregen fachlich prüfen',
+    description: 'Eintrittspfad, Vorschäden, Bauteilbefund und Sanierungsumfang bei Kellerfeuchte nachvollziehbar trennen.',
+    href: '/fachwissen/feuchte-kelleraussenwand-starkregen-eintrittspfad-folgeschaden/',
+    category: 'Naturgefahren und Elementarschäden',
+    tags: ['Starkregen', 'Keller', 'Außenwand', 'Feuchteschaden', 'Elementarschaden', 'Schadenabgrenzung'],
+    date: '2026-11-29',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
