@@ -78,9 +78,10 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       q('mail-issuer').value = a.company_email || ''; q('mail-subject').value = (q('mail-case').value.trim() ? q('mail-case').value.trim() + ' – ' : '') + kind + ' zur Freigabe';
       const person = String(a.contact_person || '').trim().replace(/^(Herr|Frau)\s+/i, '');
       const salutation = person ? 'Guten Tag Herr ' + person + ',' : 'Guten Tag,';
+      const documentLabel = kind === 'Rechnung' ? 'Rechnung' : 'KVA';
       const quote = a.quote_number ? ' ' + a.quote_number : '';
       const totals = net !== null && gross !== null ? ' über netto ' + money(net) + ' bzw. ' + money(gross) + ' brutto' : '';
-      q('mail-body').value = salutation + '\n\n' + 'der vorgelegte KVA' + quote + totals + ' wird hiermit zur Ausführung freigegeben.\n\nMit freundlichen Grüßen\n\nChristian Wächter\nRegulierer und Bausachverständiger\nSV-Netzwerk\nDIN EN ISO/IEC 17024 zertifiziert\ncw@sv-netzwerk.eu\nhttps://www.sv-netzwerk.eu/';
+      q('mail-body').value = salutation + '\n\n' + 'der vorgelegte ' + documentLabel + quote + totals + ' wird hiermit zur Ausführung freigegeben.\n\nMit freundlichen Grüßen\n\nChristian Wächter\nRegulierer und Bausachverständiger\nSV-Netzwerk\nDIN EN ISO/IEC 17024 zertifiziert\ncw@sv-netzwerk.eu\nhttps://www.sv-netzwerk.eu/';
       message.textContent = 'Unterlage ausgelesen. Bitte Empfänger prüfen und anschließend senden.';
     } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
   });
