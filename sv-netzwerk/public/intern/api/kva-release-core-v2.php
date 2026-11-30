@@ -134,7 +134,7 @@ function krMergeContacts(array $case, array $result): array
 
 function krAnalyzeCalculation(string $name, string $mime, string $bytes): array
 {
-    $key = env('OPENAI_API_KEY', '');
+    $key = env('OPENAI_API_KEY', env('OPENAI_ASSISTANT_API_KEY', ''));
     if ($key === '') throw new RuntimeException('OpenAI API-Key ist nicht konfiguriert.');
     $tmp = tempnam(sys_get_temp_dir(), 'kva-calc-');
     file_put_contents($tmp, $bytes);
