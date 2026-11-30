@@ -269,16 +269,19 @@
         "title": "Dachfenster nach Hagel: Verglasung, Rahmen und Anschluss fachlich abgrenzen",
         "slug": "dachfenster-hagel-verglasung-rahmen-anschluss-abgrenzung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/dachfenster-hagel-verglasung-rahmen-anschluss-abgrenzung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261130-0600",
-        "reserved_at": "2026-11-30T05:00:00.000Z"
+        "reserved_at": "2026-11-30T05:00:00.000Z",
+        "commit": "0b10270877641f32e85fad5ed3565b0f3a934da0",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/46364650252",
+        "verified_at": "2026-11-30T06:04:30Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-11-30T05:00:00.000Z",
+  "updated_at": "2026-11-30T06:04:30Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
