@@ -1562,6 +1562,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Dachfenster nach Hagel fachlich prüfen',
+    description: 'Verglasung, Rahmen, Eindeckrahmen und Anschluss bei Hagelschäden am Dachfenster nachvollziehbar abgrenzen.',
+    href: '/fachwissen/dachfenster-hagel-verglasung-rahmen-anschluss-abgrenzung/',
+    category: 'Fenster und Fassaden',
+    tags: ['Dachfenster', 'Hagelschaden', 'Verglasung', 'Eindeckrahmen', 'Anschluss', 'Schadenabgrenzung'],
+    date: '2026-11-30',
+    publishedAt: '2026-11-30T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
