@@ -135,7 +135,7 @@ function omAttachments(): array {
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
         $name = basename((string)($file['name'] ?? 'Anhang'));
         $size = (int)($file['size'] ?? 0);
-        if ($size > 3 * 1024 * 1024) throw new RuntimeException('Der Anhang „' . $name . '“ ist größer als 3 MB.');
+        if ($size > 100 * 1024 * 1024) throw new RuntimeException('Der Anhang „' . $name . '“ ist größer als 100 MB.');
         $bytes = file_get_contents((string)$file['tmp_name']);
         if (!is_string($bytes)) continue;
         $out[] = [
