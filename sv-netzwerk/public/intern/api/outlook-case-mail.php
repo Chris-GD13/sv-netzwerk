@@ -130,21 +130,40 @@ function omHtml(string $value): string {
 }
 
 function omAttachments(): array {
-    $out = [];
+    $out = ['inline' => [], 'large' => []];
     foreach ($_FILES as $file) {
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
         $name = basename((string)($file['name'] ?? 'Anhang'));
         $size = (int)($file['size'] ?? 0);
         if ($size > 100 * 1024 * 1024) throw new RuntimeException('Der Anhang „' . $name . '“ ist größer als 100 MB.');
+        if ($size > 3 * 1024 * 1024) {
+            $out['large'][] = ['name' => $name, 'size' => $size, 'mime' => (string)($file['type'] ?? 'application/octet-stream'), 'path' => (string)$file['tmp_name']];
+            continue;
+        }
         $bytes = file_get_contents((string)$file['tmp_name']);
         if (!is_string($bytes)) continue;
-        $out[] = [
-            '@odata.type' => '#microsoft.graph.fileAttachment',
-            'name' => $name,
-            'contentBytes' => base64_encode($bytes),
-        ];
+        $out['inline'][] = ['@odata.type' => '#microsoft.graph.fileAttachment', 'name' => $name, 'contentBytes' => base64_encode($bytes)];
     }
     return $out;
+}
+
+function omUploadLargeAttachment(string $uploadUrl, string $path, int $size): void {
+    $handle = fopen($path, 'rb');
+    if ($handle === false) throw new RuntimeException('Großer Anhang konnte nicht gelesen werden.');
+    $offset = 0;
+    $chunkSize = 5 * 1024 * 1024;
+    try {
+        while ($offset < $size) {
+            $chunk = fread($handle, min($chunkSize, $size - $offset));
+            if ($chunk === false || $chunk === '') throw new RuntimeException('Großer Anhang konnte nicht übertragen werden.');
+            $end = $offset + strlen($chunk) - 1;
+            $response = omHttp('PUT', $uploadUrl, ['Content-Length: '.strlen($chunk), 'Content-Range: bytes '.$offset.'-'.$end.'/'.$size', 'Content-Type: application/octet-stream'], $chunk);
+            if ($response['status'] < 200 || $response['status'] >= 300) throw new RuntimeException('Großer Anhang konnte nicht an Outlook übertragen werden.');
+            $offset = $end + 1;
+        }
+    } finally {
+        fclose($handle);
+    }
 }
 
 $profile = omProfile($user);
@@ -189,14 +208,24 @@ try {
         if ($to) $message['toRecipients'] = $to;
         if ($cc) $message['ccRecipients'] = $cc;
         if ($bcc) $message['bccRecipients'] = $bcc;
-        $attachments = omAttachments();
-        if ($attachments) $message['attachments'] = $attachments;
-
         $message=svnetBrandMailMessage($message);
-        omGraph('POST', 'users/' . rawurlencode((string)$profile['sender']) . '/sendMail', [
-            'message' => $message,
-            'saveToSentItems' => true,
-        ]);
+        $attachments = omAttachments();
+        if ($attachments['large'] === []) {
+            if ($attachments['inline'] !== []) $message['attachments'] = $attachments['inline'];
+            omGraph('POST', 'users/' . rawurlencode((string)$profile['sender']) . '/sendMail', ['message' => $message, 'saveToSentItems' => true]);
+        } else {
+            if ($attachments['inline'] !== []) $message['attachments'] = $attachments['inline'];
+            $draft = omGraph('POST', 'users/' . rawurlencode((string)$profile['sender']) . '/messages', $message);
+            $draftId = trim((string)($draft['id'] ?? ''));
+            if ($draftId === '') throw new RuntimeException('Outlook-Entwurf für große Anhänge konnte nicht angelegt werden.');
+            foreach ($attachments['large'] as $attachment) {
+                $session = omGraph('POST', 'users/' . rawurlencode((string)$profile['sender']) . '/messages/' . rawurlencode($draftId) . '/attachments/createUploadSession', ['AttachmentItem' => ['attachmentType' => 'file', 'name' => $attachment['name'], 'size' => $attachment['size'], 'contentType' => $attachment['mime']]]);
+                $uploadUrl = trim((string)($session['uploadUrl'] ?? ''));
+                if ($uploadUrl === '') throw new RuntimeException('Upload-Sitzung für großen Anhang konnte nicht erstellt werden.');
+                omUploadLargeAttachment($uploadUrl, $attachment['path'], (int)$attachment['size']);
+            }
+            omGraph('POST', 'users/' . rawurlencode((string)$profile['sender']) . '/messages/' . rawurlencode($draftId) . '/send', null);
+        }
 
         apiJson(['ok' => true, 'subject' => $subject, 'sender' => $profile['sender']]);
     }
