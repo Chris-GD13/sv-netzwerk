@@ -18,15 +18,20 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
   <section class="tool-panel" data-panel="mail">
     <div class="panel-heading"><div><p class="p2-eyebrow">E-Mail ohne Fall</p><h2>Freigabe-E-Mail aus Unterlagen erstellen</h2><p>Eine KVA oder Rechnung kann direkt eingelesen und als Anhang verwendet werden. Eine Schadennummer ist optional.</p></div><span class="status-dot" id="mail-status-dot"></span></div>
     <form id="standalone-mail" class="p2-form-grid">
-      <div class="p2-field"><label for="mail-to">Empfänger</label><input id="mail-to" type="email" required placeholder="service@versicherer.de"></div>
-      <div class="p2-field"><label for="mail-cc">Cc</label><input id="mail-cc" type="text"></div>
+      <fieldset class="p2-field p2-field--full mail-recipient-field"><legend>Mail richten an <span>(Mehrfachauswahl möglich)</span></legend>
+        <label class="mail-recipient"><input type="checkbox" name="mail-recipient" value="issuer" checked><span>Ersteller des KVA / der Rechnung</span><input id="mail-issuer" type="email" placeholder="E-Mail aus Unterlage"></label>
+        <label class="mail-recipient"><input type="checkbox" name="mail-recipient" value="vn"><span>VN</span><input id="mail-vn" type="email" placeholder="Adresse des VN eintragen"></label>
+        <label class="mail-recipient"><input type="checkbox" name="mail-recipient" value="internal"><span>Intern</span><input id="mail-internal" type="email" value="ws@sv-schuett.eu" readonly></label>
+        <label class="mail-recipient"><input type="checkbox" name="mail-recipient" value="insurer"><span>Versicherer</span><input id="mail-insurer" type="email" placeholder="Adresse des Versicherers eintragen"></label>
+      </fieldset>
       <div class="p2-field"><label for="mail-case">Schadennummer optional</label><input id="mail-case" type="text" placeholder="z. B. 26-123456-7"></div>
       <div class="p2-field"><label for="mail-type">Unterlage</label><select id="mail-type"><option value="Kostenvoranschlag">Kostenvoranschlag</option><option value="Rechnung">Rechnung</option><option value="Nachtrag">Nachtrag</option><option value="Sonstige Unterlage">Sonstige Unterlage</option></select></div>
-      <div class="p2-field"><label for="mail-amount">Betrag optional</label><input id="mail-amount" type="text" placeholder="z. B. 4.850,00 € netto"></div>
+      <div class="p2-field"><label for="mail-net">Betrag netto</label><input id="mail-net" type="text" placeholder="wird aus der Unterlage übernommen"></div>
+      <div class="p2-field"><label for="mail-gross">Betrag brutto</label><input id="mail-gross" type="text" placeholder="wird aus der Unterlage übernommen"></div>
       <div class="p2-field p2-field--full"><label for="mail-subject">Betreff</label><input id="mail-subject" required placeholder="Freigabe Kostenvoranschlag"></div>
       <div class="p2-field p2-field--full"><label for="mail-body">Nachricht</label><textarea id="mail-body" rows="9" required placeholder="Text der E-Mail"></textarea></div>
       <div class="p2-field p2-field--full"><label for="mail-files">KVA, Rechnung oder weitere Anhänge, maximal 3 MB je Datei</label><input id="mail-files" type="file" multiple></div>
-      <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">Text aus Unterlage vorbereiten</button><button class="p2-action" type="submit">E-Mail senden</button></div>
+      <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">KVA / Rechnung auslesen</button><button class="p2-action" type="submit">E-Mail senden</button></div>
     </form>
     <div id="mail-message" class="p2-message" hidden></div>
   </section>
@@ -42,7 +47,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
   <section class="tool-panel" data-panel="rekon-orders" hidden><h2>Rekon-Aufträge</h2><p>Rekon-Aufträge werden aus dem geöffneten Fall im gemeinsamen Bestand bearbeitet.</p><a class="p2-action" href="/intern/portal2/faelle/">Fall öffnen</a></section>
 </Portal2Layout>
 <style>
-.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}.tool-card{position:relative;display:grid;gap:7px;min-height:110px;padding:22px 50px 18px 20px;border:1px solid #b7c6d0;border-radius:5px;background:#fff;color:#14324a;text-align:left;font:inherit;cursor:pointer}.tool-card:hover,.tool-card.is-active{border-color:#d47b00;box-shadow:0 5px 18px rgba(16,42,67,.08)}.tool-card span{position:absolute;right:18px;top:42%;font-size:2rem}.tool-card strong{font-size:1.15rem}.tool-card small{color:#617687;line-height:1.45}.tool-panel{padding:24px;border:1px solid #d7e0e6;border-radius:5px;background:#fff}.tool-panel h2{margin:0 0 8px;color:#102a43}.tool-panel p{color:#617687;line-height:1.55}.panel-heading{display:flex;justify-content:space-between;gap:16px}.status-dot{width:10px;height:10px;margin-top:7px;border-radius:50%;background:#2f8650}.status-dot.bad{background:#bd4a43}.p2-field input[type=file]{padding:8px}@media(max-width:720px){.tool-grid{grid-template-columns:1fr}.tool-panel{padding:16px}.panel-heading{display:block}}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}.tool-card{position:relative;display:grid;gap:7px;min-height:110px;padding:22px 50px 18px 20px;border:1px solid #b7c6d0;border-radius:5px;background:#fff;color:#14324a;text-align:left;font:inherit;cursor:pointer}.tool-card:hover,.tool-card.is-active{border-color:#d47b00;box-shadow:0 5px 18px rgba(16,42,67,.08)}.tool-card span{position:absolute;right:18px;top:42%;font-size:2rem}.tool-card strong{font-size:1.15rem}.tool-card small{color:#617687;line-height:1.45}.tool-panel{padding:24px;border:1px solid #d7e0e6;border-radius:5px;background:#fff}.tool-panel h2{margin:0 0 8px;color:#102a43}.tool-panel p{color:#617687;line-height:1.55}.panel-heading{display:flex;justify-content:space-between;gap:16px}.status-dot{width:10px;height:10px;margin-top:7px;border-radius:50%;background:#2f8650}.status-dot.bad{background:#bd4a43}.p2-field input[type=file]{padding:8px}.mail-recipient-field{border:1px solid #d7e0e6;border-radius:4px;padding:12px}.mail-recipient-field legend{padding:0 4px;font-weight:700;color:#17324a}.mail-recipient-field legend span{font-weight:400;color:#617687}.mail-recipient{display:grid;grid-template-columns:auto minmax(170px,1fr) minmax(230px,1fr);gap:8px;align-items:center;margin:8px 0}.mail-recipient input[type=email]{width:100%;box-sizing:border-box}@media(max-width:720px){.tool-grid{grid-template-columns:1fr}.tool-panel{padding:16px}.panel-heading{display:block}.mail-recipient{grid-template-columns:auto 1fr}.mail-recipient input[type=email]{grid-column:2}}
 </style>
 <script is:inline>
 (() => {
@@ -55,20 +60,35 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }));
-  q('mail-generate')?.addEventListener('click', () => {
-    const kind = q('mail-type').value;
-    const amount = q('mail-amount').value.trim();
-    const fileNames = [...(q('mail-files').files || [])].map((file) => file.name).join(', ');
-    const subject = q('mail-case').value.trim() ? q('mail-case').value.trim() + ' – ' + kind + ' zur Freigabe' : kind + ' zur Freigabe';
-    q('mail-subject').value = subject;
-    q('mail-body').value = 'Guten Tag,\n\nbitte prüfen und genehmigen Sie den beigefügten ' + kind + (amount ? ' über ' + amount : '') + '.' + (fileNames ? '\n\nAnlage: ' + fileNames : '') + '\n\nFreundliche Grüße\nChristian Wächter';
+  const money = (value) => value === null || value === undefined || value === '' ? '' : Number(value).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const recipientState = () => {
+    const checked = [...document.querySelectorAll('input[name="mail-recipient"]:checked')];
+    const missing = checked.find((input) => !q('mail-' + input.value).value.trim());
+    return { addresses: checked.map((input) => q('mail-' + input.value).value.trim()).filter(Boolean), missing: missing ? missing.parentElement.querySelector('span').textContent.trim() : '' };
+  };
+  q('mail-generate')?.addEventListener('click', async () => {
+    const file = q('mail-files').files?.[0]; const message = q('mail-message');
+    if (!file) { message.hidden = false; message.className = 'p2-message is-error'; message.textContent = 'Bitte zuerst die KVA- oder Rechnungsdatei auswählen.'; return; }
+    const form = new FormData(); form.append('file', file); message.hidden = false; message.className = 'p2-message'; message.textContent = 'Unterlage wird vollständig ausgelesen …';
+    try {
+      const response = await fetch('/intern/api/kva-release.php?action=technical_analyze', { method: 'POST', credentials: 'same-origin', body: form });
+      const data = await response.json().catch(() => ({})); if (!response.ok || !data.ok) throw new Error(data.error || 'Unterlage konnte nicht ausgelesen werden.');
+      const a = data.analysis || {}; const kind = q('mail-type').value; const net = a.net_total; const gross = a.gross_total;
+      q('mail-net').value = money(net); q('mail-gross').value = money(gross);
+      q('mail-issuer').value = a.company_email || ''; q('mail-subject').value = (q('mail-case').value.trim() ? q('mail-case').value.trim() + ' – ' : '') + kind + ' zur Freigabe';
+      const totals = net !== null && gross !== null ? ' über ' + money(net) + ' netto beziehungsweise ' + money(gross) + ' brutto' : '';
+      q('mail-body').value = 'Guten Tag,\n\nbitte prüfen und genehmigen Sie den beigefügten ' + kind + totals + '.' + (a.company ? '\n\nAussteller: ' + a.company : '') + '\n\nFreundliche Grüße\nChristian Wächter';
+      message.textContent = 'Unterlage ausgelesen. Bitte Empfänger prüfen und anschließend senden.';
+    } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
   });
   q('standalone-mail')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const message = q('mail-message'); const button = event.submitter;
     button.disabled = true; message.hidden = false; message.className = 'p2-message'; message.textContent = 'E-Mail wird gesendet …';
     const form = new FormData();
-    form.append('to', q('mail-to').value.trim()); form.append('cc', q('mail-cc').value.trim());
+    const recipientResult = recipientState(); const selected = recipientResult.addresses;
+    if (!selected.length || recipientResult.missing) { message.className = 'p2-message is-error'; message.textContent = recipientResult.missing ? 'Für „' + recipientResult.missing + '“ bitte die E-Mail-Adresse eintragen.' : 'Bitte mindestens einen Empfänger auswählen.'; button.disabled = false; return; }
+    form.append('to', selected[0]); form.append('cc', selected.slice(1).join(', '));
     form.append('case_no', q('mail-case').value.trim()); form.append('subject', q('mail-subject').value.trim());
     form.append('damage_type', q('mail-type').value); form.append('body', q('mail-body').value.trim()); form.append('standalone', '1');
     [...(q('mail-files').files || [])].forEach((file, index) => form.append('attachment_' + index, file));
