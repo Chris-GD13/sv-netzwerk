@@ -76,8 +76,11 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       const a = data.analysis || {}; const kind = q('mail-type').value; const net = a.net_total; const gross = a.gross_total;
       q('mail-net').value = money(net); q('mail-gross').value = money(gross);
       q('mail-issuer').value = a.company_email || ''; q('mail-subject').value = (q('mail-case').value.trim() ? q('mail-case').value.trim() + ' – ' : '') + kind + ' zur Freigabe';
-      const totals = net !== null && gross !== null ? ' über ' + money(net) + ' netto beziehungsweise ' + money(gross) + ' brutto' : '';
-      q('mail-body').value = 'Guten Tag,\n\nbitte prüfen und genehmigen Sie den beigefügten ' + kind + totals + '.' + (a.company ? '\n\nAussteller: ' + a.company : '') + '\n\nFreundliche Grüße\nChristian Wächter';
+      const person = String(a.contact_person || '').trim().replace(/^(Herr|Frau)\s+/i, '');
+      const salutation = person ? 'Guten Tag Herr ' + person + ',' : 'Guten Tag,';
+      const quote = a.quote_number ? ' ' + a.quote_number : '';
+      const totals = net !== null && gross !== null ? ' über netto ' + money(net) + ' bzw. ' + money(gross) + ' brutto' : '';
+      q('mail-body').value = salutation + '\n\n' + 'der vorgelegte KVA' + quote + totals + ' wird hiermit zur Ausführung freigegeben.\n\nMit freundlichen Grüßen\n\nChristian Wächter\nRegulierer und Bausachverständiger\nSV-Netzwerk\nDIN EN ISO/IEC 17024 zertifiziert\ncw@sv-netzwerk.eu\nhttps://www.sv-netzwerk.eu/';
       message.textContent = 'Unterlage ausgelesen. Bitte Empfänger prüfen und anschließend senden.';
     } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
   });
@@ -88,7 +91,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
     const form = new FormData();
     const recipientResult = recipientState(); const selected = recipientResult.addresses;
     if (!selected.length || recipientResult.missing) { message.className = 'p2-message is-error'; message.textContent = recipientResult.missing ? 'Für „' + recipientResult.missing + '“ bitte die E-Mail-Adresse eintragen.' : 'Bitte mindestens einen Empfänger auswählen.'; button.disabled = false; return; }
-    form.append('to', selected[0]); form.append('cc', selected.slice(1).join(', '));
+    form.append('to', selected[0]); form.append('cc', ''); form.append('bcc', selected.slice(1).join(', '));
     form.append('case_no', q('mail-case').value.trim()); form.append('subject', q('mail-subject').value.trim());
     form.append('damage_type', q('mail-type').value); form.append('body', q('mail-body').value.trim()); form.append('standalone', '1');
     [...(q('mail-files').files || [])].forEach((file, index) => form.append('attachment_' + index, file));
