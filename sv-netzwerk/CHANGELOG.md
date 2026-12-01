@@ -1,3 +1,9 @@
+## 2026-12-01 – Fachbeitrag ergänzt
+
+- Neuer Fachbeitrag „Fassadenbekleidung nach Sturm: Befestigung, Unterkonstruktion und Folgeschaden trennen“ ergänzt.
+- Bekleidung, Befestiger, Unterkonstruktion, Anschlüsse und mögliche Feuchtefolgen werden als getrennte Prüffelder beschrieben.
+- Quellenstand: BBK-Unwettervorsorge, DIN 18516-1:2024-10 sowie §§ 249 und 254 BGB; LinkedIn-Begleittext bleibt vorbereitet und nicht veröffentlicht.
+
 ## 2026-11-26 – Nachholung live verifiziert
 
 - Die sechs redaktionell freigegebenen Fachbeiträge vom 21. bis 26.11.2026 sind nach erfolgreichem GitHub-Deploy live verifiziert.
