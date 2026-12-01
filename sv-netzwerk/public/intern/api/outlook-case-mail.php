@@ -157,7 +157,7 @@ function omUploadLargeAttachment(string $uploadUrl, string $path, int $size): vo
             $chunk = fread($handle, min($chunkSize, $size - $offset));
             if ($chunk === false || $chunk === '') throw new RuntimeException('Großer Anhang konnte nicht übertragen werden.');
             $end = $offset + strlen($chunk) - 1;
-            $response = omHttp('PUT', $uploadUrl, ['Content-Length: '.strlen($chunk), 'Content-Range: bytes '.$offset.'-'.$end.'/'.$size', 'Content-Type: application/octet-stream'], $chunk);
+            $response = omHttp('PUT', $uploadUrl, ['Content-Length: '.strlen($chunk), 'Content-Range: bytes '.$offset.'-'.$end.'/'.$size, 'Content-Type: application/octet-stream'], $chunk);
             if ($response['status'] < 200 || $response['status'] >= 300) throw new RuntimeException('Großer Anhang konnte nicht an Outlook übertragen werden.');
             $offset = $end + 1;
         }
