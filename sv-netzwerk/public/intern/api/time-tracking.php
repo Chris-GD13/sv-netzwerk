@@ -364,13 +364,21 @@ function handleSummary(array $actor): never
     $aggregate = [];
     foreach ($trackedUsers as $user) {
         if (!$permissions['can_view_all'] && (int)$user['id'] !== (int)$actor['id']) continue;
+        $setting = $settingsByUser[(int)$user['id']] ?? [];
+        $balanceTargetMinutes = array_key_exists('balance_target_minutes', $setting) && $setting['balance_target_minutes'] !== null
+            ? (int)$setting['balance_target_minutes']
+            : null;
+        $balanceTargetAt = $setting['balance_target_at'] ?? null;
+        if ($balanceTargetMinutes === null && ttIdentity($user) === 'sanne') {
+            $balanceTargetMinutes = 31 * 60 + 48;
+            $balanceTargetAt = '2026-11-22 23:59:59';
+        }
         $worked = 0; $balance = 0; $postTargetBalance = 0; $open = false; $hasEntries = false; $monthWorked = 0; $monthBalance = 0;
         foreach ($entries as $entry) if ((int)$entry['user_id'] === (int)$user['id'] && (string)$entry['started_at'] >= $yearStart) {
             if ((string)($entry['source'] ?? '') === 'timemoto_import' && ttWeekendDate((string)$entry['started_at'])) continue;
             $hasEntries = true; $worked += (int)$entry['worked_minutes']; $balance += (int)$entry['balance_minutes'];
-            $setting = $settingsByUser[(int)$user['id']] ?? [];
-            $targetAt = $setting['balance_target_at'] ?? null;
-            if (!$targetAt && (int)($setting['balance_target_year'] ?? 0) === $year && $setting['balance_target_minutes'] !== null && $year === 2026) $targetAt = '2026-10-30 23:59:59';
+            $targetAt = $balanceTargetAt;
+            if (!$targetAt && (int)($setting['balance_target_year'] ?? 0) === $year && $balanceTargetMinutes !== null && $year === 2026) $targetAt = '2026-10-30 23:59:59';
             if ($targetAt && (string)$entry['started_at'] > (string)$targetAt) $postTargetBalance += (int)$entry['balance_minutes'];
             $open = $open || $entry['ended_at'] === null;
             if ((string)$entry['started_at'] >= $monthStart) { $monthWorked += (int)$entry['worked_minutes']; $monthBalance += (int)$entry['balance_minutes']; }
@@ -384,16 +392,16 @@ function handleSummary(array $actor): never
             ? (int)$setting['contractual_minutes_per_week']
             : ($targetMinutes !== null ? $targetMinutes * 5 : null);
         $region = ttHolidayRegion($setting);
-        if ((int)($setting['balance_target_year'] ?? 0) === $year && $setting['balance_target_minutes'] !== null) {
-            $targetAt = $setting['balance_target_at'] ?? null;
+        if ($balanceTargetMinutes !== null && $balanceTargetAt !== null) {
+            $targetAt = $balanceTargetAt;
             if (!$targetAt && $year === 2026) $targetAt = '2026-10-30 23:59:59';
             if ($targetAt) {
                 $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :target_date AND ends_on >= :year_start");
                 $postCompStmt->execute([':id'=>(int)$user['id'], ':target_date'=>substr((string)$targetAt, 0, 10), ':year_start'=>substr($yearStart,0,10)]);
                 $postCompMinutes = (int)round(((float)$postCompStmt->fetchColumn()) * 60);
-                $balance = (int)$setting['balance_target_minutes'] + $postTargetBalance + ($compMinutes - $postCompMinutes);
+                $balance = $balanceTargetMinutes + $postTargetBalance + ($compMinutes - $postCompMinutes);
             } else {
-                $balance = (int)$setting['balance_target_minutes'] + $compMinutes;
+                $balance = $balanceTargetMinutes + $compMinutes;
             }
         } elseif ((int)($setting['balance_adjustment_year'] ?? 0) === $year) {
             $balance += (int)($setting['balance_adjustment_minutes'] ?? 0);
@@ -437,7 +445,7 @@ function handleSummary(array $actor): never
         $aggregate[] = [
             'id'=>(int)$user['id'],'identity'=>ttIdentity($user),'name'=>$user['full_name'],
             'time_tracking_enabled'=>ttEnabled($user),
-            'worked_minutes'=>$worked,'month_worked_minutes'=>$monthWorked,'month_balance_minutes'=>$monthBalance,'balance_minutes'=>$balance,'balance_target_minutes'=>((int)($setting['balance_target_year'] ?? 0) === $year && $setting['balance_target_minutes'] !== null ? (int)$setting['balance_target_minutes'] : null),'compensated_minutes'=>$compMinutes,'open'=>$open,'has_entries'=>$hasEntries,
+            'worked_minutes'=>$worked,'month_worked_minutes'=>$monthWorked,'month_balance_minutes'=>$monthBalance,'balance_minutes'=>$balance,'balance_target_minutes'=>$balanceTargetMinutes,'compensated_minutes'=>$compMinutes,'open'=>$open,'has_entries'=>$hasEntries,
             'target_minutes_per_day'=>$targetMinutes,
             'contractual_minutes_per_week'=>$weeklyMinutes,
             'hourly_wage'=>$hourlyWage > 0 ? $hourlyWage : null,
