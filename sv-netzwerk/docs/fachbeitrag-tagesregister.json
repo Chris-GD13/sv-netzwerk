@@ -279,9 +279,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-01": {
+      "publication_id": "2026-12-01-fassadenbekleidung-sturm-befestigung-unterkonstruktion-folgeschaden",
+      "article": {
+        "title": "Fassadenbekleidung nach Sturm: Befestigung, Unterkonstruktion und Folgeschaden trennen",
+        "slug": "fassadenbekleidung-sturm-befestigung-unterkonstruktion-folgeschaden",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/fassadenbekleidung-sturm-befestigung-unterkonstruktion-folgeschaden/",
+        "status": "reserved",
+        "owner": "codex-website-20261201-0600",
+        "reserved_at": "2026-12-01T05:00:00.000Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-11-30T06:04:30Z",
+  "updated_at": "2026-12-01T05:00:00.000Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
