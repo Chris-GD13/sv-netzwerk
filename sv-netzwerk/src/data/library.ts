@@ -1573,6 +1573,18 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+
+  {
+    title: 'Fassadenbekleidung nach Sturm: Befestigung, Unterkonstruktion und Folgeschaden trennen',
+    description: 'Bekleidung, Befestiger, Unterkonstruktion, Anschlüsse und mögliche Feuchtefolgen an Fassaden nach Sturm nachvollziehbar abgrenzen.',
+    href: '/fachwissen/fassadenbekleidung-sturm-befestigung-unterkonstruktion-folgeschaden/',
+    category: 'Fenster und Fassaden',
+    tags: ['Sturm', 'Fassadenbekleidung', 'Unterkonstruktion', 'Befestigung', 'Folgeschaden', 'Schadenabgrenzung'],
+    date: '2026-12-01',
+    publishedAt: '2026-12-01T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
