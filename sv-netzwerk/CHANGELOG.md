@@ -1,3 +1,9 @@
+## 2026-12-02 – Fachbeitrag ergänzt
+
+- Neuer Fachbeitrag „Frostschaden an der Außenwasserleitung: Rohrbruch, Feuchtefolgen und Instandhaltung trennen“ ergänzt.
+- Rohrbruch, Wasseraustritt, Feuchtefolgen, Frostvorsorge und Instandhaltung werden als getrennte Prüffelder beschrieben.
+- Quellenstand: DVGW, Verbraucherzentrale sowie §§ 249 und 254 BGB; LinkedIn-Begleittext bleibt vorbereitet und nicht veröffentlicht.
+
 ## 2026-12-01 – Fachbeitrag ergänzt
 
 - Neuer Fachbeitrag „Fassadenbekleidung nach Sturm: Befestigung, Unterkonstruktion und Folgeschaden trennen“ ergänzt.
