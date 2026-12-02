@@ -303,16 +303,19 @@
         "title": "Frostschaden an der Außenwasserleitung: Rohrbruch, Feuchtefolgen und Instandhaltung trennen",
         "slug": "frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen",
         "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261202-0600",
-        "reserved_at": "2026-12-02T05:00:00.000Z"
+        "reserved_at": "2026-12-02T05:00:00.000Z",
+        "commit": "91a8ec5abdb08f532c8403915c911a5255021ad0",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/46833753020",
+        "verified_at": "2026-12-02T07:44:43Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-02T05:00:00.000Z",
+  "updated_at": "2026-12-02T07:44:43Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
