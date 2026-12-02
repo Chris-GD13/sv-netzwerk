@@ -52,6 +52,8 @@ function ensureTimeTrackingSchema(): void
         balance_target_minutes INT NULL,
         balance_target_year SMALLINT UNSIGNED NULL,
         balance_target_at DATETIME NULL,
+        compensation_baseline_minutes INT NULL,
+        compensation_baseline_at DATE NULL,
         vacation_adjustment_days DECIMAL(6,2) NOT NULL DEFAULT 0,
         vacation_adjustment_year SMALLINT UNSIGNED NULL,
         updated_by INT UNSIGNED NULL,
@@ -68,8 +70,11 @@ function ensureTimeTrackingSchema(): void
     ttEnsureColumn($pdo, 'balance_target_minutes', 'INT NULL');
     ttEnsureColumn($pdo, 'balance_target_year', 'SMALLINT UNSIGNED NULL');
     ttEnsureColumn($pdo, 'balance_target_at', 'DATETIME NULL');
+    ttEnsureColumn($pdo, 'compensation_baseline_minutes', 'INT NULL');
+    ttEnsureColumn($pdo, 'compensation_baseline_at', 'DATE NULL');
     ttEnsureColumn($pdo, 'vacation_adjustment_days', 'DECIMAL(6,2) NOT NULL DEFAULT 0');
     ttEnsureColumn($pdo, 'vacation_adjustment_year', 'SMALLINT UNSIGNED NULL');
+    ttEnsureSanneCompensationBaseline($pdo);
     $pdo->exec("CREATE TABLE IF NOT EXISTS time_entries (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         user_id INT UNSIGNED NOT NULL,
@@ -130,10 +135,37 @@ function ensureTimeTrackingSchema(): void
 
 function ttEnsureColumn(PDO $pdo, string $column, string $definition): void
 {
-    $allowed = ['annual_leave_days', 'carryover_leave_days', 'contractual_minutes_per_week', 'hourly_wage', 'holiday_region', 'balance_adjustment_minutes', 'balance_adjustment_year', 'balance_target_minutes', 'balance_target_year', 'balance_target_at', 'vacation_adjustment_days', 'vacation_adjustment_year'];
+    $allowed = ['annual_leave_days', 'carryover_leave_days', 'contractual_minutes_per_week', 'hourly_wage', 'holiday_region', 'balance_adjustment_minutes', 'balance_adjustment_year', 'balance_target_minutes', 'balance_target_year', 'balance_target_at', 'compensation_baseline_minutes', 'compensation_baseline_at', 'vacation_adjustment_days', 'vacation_adjustment_year'];
     if (!in_array($column, $allowed, true)) return;
     $exists = $pdo->query('SHOW COLUMNS FROM time_user_settings LIKE ' . $pdo->quote($column))->fetch();
     if (!$exists) $pdo->exec("ALTER TABLE time_user_settings ADD COLUMN `$column` $definition");
+}
+
+function ttEnsureSanneCompensationBaseline(PDO $pdo): void
+{
+    $users = $pdo->query('SELECT id,email,full_name FROM users WHERE is_active=1')->fetchAll();
+    $insert = $pdo->prepare("INSERT IGNORE INTO time_user_settings (user_id,compensation_baseline_minutes,compensation_baseline_at,updated_at) VALUES (:id,3300,'2026-12-01',CURRENT_TIMESTAMP)");
+    $update = $pdo->prepare("UPDATE time_user_settings SET compensation_baseline_minutes=3300,compensation_baseline_at='2026-12-01' WHERE user_id=:id AND compensation_baseline_minutes IS NULL");
+    foreach ($users as $user) {
+        if (ttIdentity($user) !== 'sanne') continue;
+        $insert->execute([':id'=>(int)$user['id']]);
+        $update->execute([':id'=>(int)$user['id']]);
+    }
+}
+
+function ttCompensatedMinutes(PDO $pdo, array $user, array $setting, string $yearStart): int
+{
+    $stmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on >= :year_start");
+    $stmt->execute([':id'=>(int)$user['id'], ':year_start'=>substr($yearStart, 0, 10)]);
+    $rawMinutes = (int)round(((float)$stmt->fetchColumn()) * 60);
+    $baselineMinutes = array_key_exists('compensation_baseline_minutes', $setting) && $setting['compensation_baseline_minutes'] !== null
+        ? (int)$setting['compensation_baseline_minutes']
+        : 0;
+    $baselineAt = trim((string)($setting['compensation_baseline_at'] ?? ''));
+    if ($baselineMinutes <= 0 || $baselineAt === '') return $rawMinutes;
+    $future = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :baseline_at AND ends_on >= :year_start");
+    $future->execute([':id'=>(int)$user['id'], ':baseline_at'=>substr($baselineAt, 0, 10), ':year_start'=>substr($yearStart, 0, 10)]);
+    return $baselineMinutes + (int)round(((float)$future->fetchColumn()) * 60);
 }
 
 function ttText(string $value): string
@@ -383,11 +415,9 @@ function handleSummary(array $actor): never
             $open = $open || $entry['ended_at'] === null;
             if ((string)$entry['started_at'] >= $monthStart) { $monthWorked += (int)$entry['worked_minutes']; $monthBalance += (int)$entry['balance_minutes']; }
         }
-        $compStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on >= :year_start");
-        $compStmt->execute([':id'=>(int)$user['id'], ':year_start'=>substr($yearStart,0,10)]);
-        $compMinutes = (int)round(((float)$compStmt->fetchColumn()) * 60);
         $targetMinutes = ttTarget($pdo,(int)$user['id']);
         $setting = $settingsByUser[(int)$user['id']] ?? [];
+        $compMinutes = ttCompensatedMinutes($pdo, $user, $setting, $yearStart);
         $weeklyMinutes = array_key_exists('contractual_minutes_per_week', $setting) && $setting['contractual_minutes_per_week'] !== null
             ? (int)$setting['contractual_minutes_per_week']
             : ($targetMinutes !== null ? $targetMinutes * 5 : null);
@@ -396,9 +426,16 @@ function handleSummary(array $actor): never
             $targetAt = $balanceTargetAt;
             if (!$targetAt && $year === 2026) $targetAt = '2026-10-30 23:59:59';
             if ($targetAt) {
-                $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :target_date AND ends_on >= :year_start");
-                $postCompStmt->execute([':id'=>(int)$user['id'], ':target_date'=>substr((string)$targetAt, 0, 10), ':year_start'=>substr($yearStart,0,10)]);
-                $postCompMinutes = (int)round(((float)$postCompStmt->fetchColumn()) * 60);
+                $hasCompensationBaseline = (int)($setting['compensation_baseline_minutes'] ?? 0) > 0 && trim((string)($setting['compensation_baseline_at'] ?? '')) !== '';
+                if ($hasCompensationBaseline) {
+                    // The stored baseline already represents the approved hours through 2026-12-01.
+                    // Future approved entries are added by ttCompensatedMinutes above.
+                    $postCompMinutes = $compMinutes;
+                } else {
+                    $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :target_date AND ends_on >= :year_start");
+                    $postCompStmt->execute([':id'=>(int)$user['id'], ':target_date'=>substr((string)$targetAt, 0, 10), ':year_start'=>substr($yearStart,0,10)]);
+                    $postCompMinutes = (int)round(((float)$postCompStmt->fetchColumn()) * 60);
+                }
                 $balance = $balanceTargetMinutes + $postTargetBalance + ($compMinutes - $postCompMinutes);
             } else {
                 $balance = $balanceTargetMinutes + $compMinutes;
@@ -697,9 +734,6 @@ function handleSaveLeaveEntitlement(array $actor): never
     $entryStmt = $pdo->prepare('SELECT started_at,worked_minutes,planned_minutes,balance_minutes,source FROM time_entries WHERE user_id=:id AND started_at >= :year_start');
     $entryStmt->execute([':id'=>$userId, ':year_start'=>date('Y-01-01 00:00:00')]);
     foreach ($entryStmt->fetchAll() as $entry) if (!((string)($entry['source'] ?? '') === 'timemoto_import' && ttWeekendDate((string)$entry['started_at']))) $rawBalance += ttEffectiveBalance($entry);
-    $compStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on >= :year_start");
-    $compStmt->execute([':id'=>$userId, ':year_start'=>date('Y-01-01')]);
-    $compMinutes = (int)round(((float)$compStmt->fetchColumn()) * 60);
     $balanceAdjustment = (int)($before['balance_adjustment_minutes'] ?? 0);
     $balanceAdjustmentYear = $before['balance_adjustment_year'] ?? null;
     $balanceTargetYear = $before['balance_target_year'] ?? null;
