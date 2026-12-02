@@ -1585,6 +1585,18 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+
+  {
+    title: 'Frostschaden an der Außenwasserleitung: Rohrbruch, Feuchtefolgen und Instandhaltung trennen',
+    description: 'Rohrbruch, Wasseraustritt, Feuchtefolgen, Frostvorsorge und Instandhaltung bei Außenwasserleitungen nachvollziehbar abgrenzen.',
+    href: '/fachwissen/frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen/',
+    category: 'Leitungswasser und Feuchte',
+    tags: ['Frostschaden', 'Außenwasserleitung', 'Rohrbruch', 'Feuchtefolgen', 'Schadenabgrenzung', 'Instandhaltung'],
+    date: '2026-12-02',
+    publishedAt: '2026-12-02T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
