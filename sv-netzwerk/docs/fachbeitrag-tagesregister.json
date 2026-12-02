@@ -296,9 +296,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-02": {
+      "publication_id": "2026-12-02-frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen",
+      "article": {
+        "title": "Frostschaden an der Außenwasserleitung: Rohrbruch, Feuchtefolgen und Instandhaltung trennen",
+        "slug": "frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaden-aussenwasserleitung-rohrbruch-feuchtefolgen/",
+        "status": "reserved",
+        "owner": "codex-website-20261202-0600",
+        "reserved_at": "2026-12-02T05:00:00.000Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-01T07:01:29Z",
+  "updated_at": "2026-12-02T05:00:00.000Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
