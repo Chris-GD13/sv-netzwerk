@@ -162,10 +162,6 @@ function ttCompensatedMinutes(PDO $pdo, array $user, array $setting, string $yea
         ? (int)$setting['compensation_baseline_minutes']
         : 0;
     $baselineAt = trim((string)($setting['compensation_baseline_at'] ?? ''));
-    if ($baselineMinutes <= 0 && ttIdentity($user) === 'sanne') {
-        $baselineMinutes = 55 * 60;
-        $baselineAt = '2026-12-01';
-    }
     if ($baselineMinutes <= 0 || $baselineAt === '') return $rawMinutes;
     $future = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :baseline_at AND ends_on >= :year_start");
     $future->execute([':id'=>(int)$user['id'], ':baseline_at'=>substr($baselineAt, 0, 10), ':year_start'=>substr($yearStart, 0, 10)]);
