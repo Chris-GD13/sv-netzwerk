@@ -1597,6 +1597,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Erdrutsch in der Wohngebäudeversicherung: BGH-Urteil, Hangbewegung und Schadenabgrenzung prüfen',
+    description: 'BGH IV ZR 41/26, Hangbewegung, Rissbild und technische Kausalität bei Erdrutschschäden fachlich einordnen.',
+    href: '/fachwissen/erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung/',
+    category: 'Naturgefahren und Elementarschäden',
+    tags: ['Erdrutsch', 'Hangbewegung', 'BGH-Urteil', 'Elementarschaden', 'Rissbild', 'Kausalität'],
+    date: '2026-12-03',
+    publishedAt: '2026-12-03T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
