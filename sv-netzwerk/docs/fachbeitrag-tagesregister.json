@@ -313,9 +313,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-03": {
+      "publication_id": "2026-12-03-erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung",
+      "article": {
+        "title": "Erdrutsch in der Wohngebäudeversicherung: BGH-Urteil, Hangbewegung und Schadenabgrenzung prüfen",
+        "slug": "erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung/",
+        "status": "reserved",
+        "owner": "codex-website-20261203-0600",
+        "reserved_at": "2026-12-03T05:00:00.000Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-02T07:44:43Z",
+  "updated_at": "2026-12-03T05:00:00.000Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
