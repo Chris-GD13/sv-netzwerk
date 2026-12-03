@@ -155,7 +155,7 @@ function ttEnsureSanneCompensationBaseline(PDO $pdo): void
 
 function ttCompensatedMinutes(PDO $pdo, array $user, array $setting, string $yearStart): int
 {
-    $stmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on >= :year_start");
+    $stmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on >= :year_start AND ends_on <= CURRENT_DATE()");
     $stmt->execute([':id'=>(int)$user['id'], ':year_start'=>substr($yearStart, 0, 10)]);
     $rawMinutes = (int)round(((float)$stmt->fetchColumn()) * 60);
     $baselineMinutes = array_key_exists('compensation_baseline_minutes', $setting) && $setting['compensation_baseline_minutes'] !== null
