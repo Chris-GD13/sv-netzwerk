@@ -87,7 +87,7 @@ Wer nur Risse fotografiert und daraus unmittelbar einen Erdrutsch ableitet, läs
 
 Bundesgerichtshof: Urteil vom 11.11.2026, IV ZR 41/26, Volltextnachweis und Verfahrensgang, https://dejure.org/2026,36877.
 
-Bundesgerichtshof: Urteil vom 09.11.2022, IV ZR 62/22, Erdrutsch bei der Klausel „Abgleiten oder Abstürzen“, https://dejure.org/dienste/vernetzung/rechtsprechung?Aktenzeichen=IV%20ZR%2062%2F22&Datum=09.11.2022&Gericht=BGH.
+Bundesgerichtshof: Urteil vom 09.11.2022, IV ZR 62/22, Erdrutsch bei der Klausel „Abgleiten oder Abstürzen“, https://www.anwalt24.de/urteile/bgh/2022-11-09/iv-zr-62_22.
 
 Bundesministerium der Justiz: Bürgerliches Gesetzbuch, § 249 Art und Umfang des Schadensersatzes, geltende Fassung, https://www.gesetze-im-internet.de/bgb/__249.html.
 
