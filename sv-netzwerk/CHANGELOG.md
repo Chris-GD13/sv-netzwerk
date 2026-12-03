@@ -1,3 +1,9 @@
+## 2026-12-03 – Erdrutsch-Fachbeitrag bereitgestellt
+
+- Vorhandenen Tagesbeitrag zum BGH-Urteil IV ZR 41/26 und zur fachlichen Erdrutschprüfung übernommen; kein zweiter Beitrag erstellt.
+- Ungültiges Fragezeichen in der Quellen-URL korrigiert; Build-Check, Fachwissensvalidierung, SEO-Prüfung und Build danach erfolgreich.
+- Website-Deploy für den korrigierten Commit erneut angestoßen; Live-Nachweis folgt.
+
 ## 2026-12-02 – Fachbeitrag ergänzt
 
 - Neuer Fachbeitrag „Frostschaden an der Außenwasserleitung: Rohrbruch, Feuchtefolgen und Instandhaltung trennen“ ergänzt.
