@@ -75,6 +75,7 @@ function ensureTimeTrackingSchema(): void
     ttEnsureColumn($pdo, 'vacation_adjustment_days', 'DECIMAL(6,2) NOT NULL DEFAULT 0');
     ttEnsureColumn($pdo, 'vacation_adjustment_year', 'SMALLINT UNSIGNED NULL');
     ttEnsureSanneCompensationBaseline($pdo);
+    ttEnsureSanneBalanceCorrection($pdo);
     $pdo->exec("CREATE TABLE IF NOT EXISTS time_entries (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         user_id INT UNSIGNED NOT NULL,
@@ -150,6 +151,21 @@ function ttEnsureSanneCompensationBaseline(PDO $pdo): void
         if (ttIdentity($user) !== 'sanne') continue;
         $insert->execute([':id'=>(int)$user['id']]);
         $update->execute([':id'=>(int)$user['id']]);
+    }
+}
+
+function ttEnsureSanneBalanceCorrection(PDO $pdo): void
+{
+    $users = $pdo->query('SELECT id,email,full_name FROM users WHERE is_active=1')->fetchAll();
+    $update = $pdo->prepare("UPDATE time_user_settings
+        SET balance_target_minutes=1908,
+            balance_target_year=2026,
+            balance_target_at='2026-11-22 23:59:59',
+            updated_at=CURRENT_TIMESTAMP
+        WHERE user_id=:id
+          AND (balance_target_at IS NULL OR balance_target_at <= '2026-11-22 23:59:59')");
+    foreach ($users as $user) {
+        if (ttIdentity($user) === 'sanne') $update->execute([':id'=>(int)$user['id']]);
     }
 }
 
@@ -422,6 +438,11 @@ function handleSummary(array $actor): never
             ? (int)$setting['contractual_minutes_per_week']
             : ($targetMinutes !== null ? $targetMinutes * 5 : null);
         $region = ttHolidayRegion($setting);
+        $monthFrom = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month), new DateTimeZone('UTC'));
+        $monthTo = new DateTimeImmutable($today, new DateTimeZone('UTC'));
+        $monthTargetMinutes = $targetMinutes !== null && $monthTo >= $monthFrom
+            ? ttWorkdaysBetween($monthFrom, $monthTo, $region) * $targetMinutes
+            : null;
         if ($balanceTargetMinutes !== null && $balanceTargetAt !== null) {
             $targetAt = $balanceTargetAt;
             if (!$targetAt && $year === 2026) $targetAt = '2026-10-30 23:59:59';
@@ -489,6 +510,7 @@ function handleSummary(array $actor): never
             'worked_minutes'=>$worked,'month_worked_minutes'=>$monthWorked,'month_balance_minutes'=>$monthBalance,'balance_minutes'=>$balance,'balance_target_minutes'=>$balanceTargetMinutes,'compensated_minutes'=>$compMinutes,'open'=>$open,'has_entries'=>$hasEntries,
             'target_minutes_per_day'=>$targetMinutes,
             'contractual_minutes_per_week'=>$weeklyMinutes,
+            'month_target_minutes'=>$monthTargetMinutes,
             'hourly_wage'=>$hourlyWage > 0 ? $hourlyWage : null,
             'monthly'=>$monthly,
             'holiday_region'=>$region,
