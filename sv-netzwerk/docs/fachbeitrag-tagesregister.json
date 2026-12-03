@@ -320,16 +320,19 @@
         "title": "Erdrutsch in der Wohngebäudeversicherung: BGH-Urteil, Hangbewegung und Schadenabgrenzung prüfen",
         "slug": "erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/erdrutsch-bgh-urteil-hangbewegung-schadenabgrenzung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261203-0600",
-        "reserved_at": "2026-12-03T05:00:00.000Z"
+        "reserved_at": "2026-12-03T05:00:00.000Z",
+        "commit": "3a1d42f83e3ad55b6d5e3b7fe0f5a3747eda764c",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/47058957559",
+        "verified_at": "2026-12-03T07:42:08.850Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-03T05:00:00.000Z",
+  "updated_at": "2026-12-03T07:42:08.850Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
