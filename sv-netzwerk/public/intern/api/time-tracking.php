@@ -429,8 +429,12 @@ function handleSummary(array $actor): never
                 $hasCompensationBaseline = (int)($setting['compensation_baseline_minutes'] ?? 0) > 0 && trim((string)($setting['compensation_baseline_at'] ?? '')) !== '';
                 if ($hasCompensationBaseline) {
                     // The stored baseline already represents the approved hours through 2026-12-01.
-                    // Future approved entries are added by ttCompensatedMinutes above.
-                    $postCompMinutes = $compMinutes;
+                    // Those past hours stay in the separate compensation counter and are not
+                    // deducted from the historical overtime balance a second time. Only new
+                    // approved compensation after the baseline date changes the balance.
+                    $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :baseline_at AND ends_on >= :year_start");
+                    $postCompStmt->execute([':id'=>(int)$user['id'], ':baseline_at'=>substr((string)$setting['compensation_baseline_at'], 0, 10), ':year_start'=>substr($yearStart,0,10)]);
+                    $postCompMinutes = (int)round(((float)$postCompStmt->fetchColumn()) * 60);
                 } else {
                     $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :target_date AND ends_on >= :year_start");
                     $postCompStmt->execute([':id'=>(int)$user['id'], ':target_date'=>substr((string)$targetAt, 0, 10), ':year_start'=>substr($yearStart,0,10)]);
