@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Hangbewegung und Prüfung eines Erdrutschs</title>
+  <desc id="desc">Fachliche Illustration eines Wohnhauses an einem Hang mit sichtbarer Geländebewegung, Rissbild und Messpunkten.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcecf4"/><stop offset="1" stop-color="#f8fbfc"/></linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b36d45"/><stop offset="1" stop-color="#6c4033"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d9062"/><stop offset="1" stop-color="#9cb477"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e293b" flood-opacity=".2"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d95f3f"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1320" cy="150" r="72" fill="#f2c66d" opacity=".8"/>
+  <path d="M0 520 C300 420 520 430 760 510 C970 580 1200 560 1600 420 L1600 900 L0 900Z" fill="url(#grass)"/>
+  <path d="M0 646 C300 550 530 560 790 635 C1030 706 1250 675 1600 548 L1600 900 L0 900Z" fill="url(#soil)"/>
+  <path d="M0 610 C325 505 542 535 800 608 C1035 675 1254 647 1600 520" fill="none" stroke="#d7e5c4" stroke-width="18"/>
+  <path d="M0 665 C300 565 540 594 790 670 C1034 744 1260 706 1600 586" fill="none" stroke="#efc18d" stroke-width="5" opacity=".8"/>
+  <g filter="url(#shadow)">
+    <path d="M420 300 L690 230 L940 315 L940 512 L420 512Z" fill="#e9e3d8" stroke="#425466" stroke-width="8"/>
+    <path d="M390 306 L700 190 L970 306 L940 330 L690 240 L420 336Z" fill="#4a6672" stroke="#334752" stroke-width="8"/>
+    <path d="M505 350 L620 350 L620 512 L505 512Z" fill="#a8d1dc" stroke="#425466" stroke-width="7"/>
+    <path d="M760 355 L885 355 L885 455 L760 455Z" fill="#a8d1dc" stroke="#425466" stroke-width="7"/>
+    <path d="M668 410 L735 410 L735 512 L668 512Z" fill="#8b5a44" stroke="#425466" stroke-width="7"/>
+    <path d="M420 512 L930 512" stroke="#2e3c47" stroke-width="12"/>
+  </g>
+  <path d="M1010 510 C1080 550 1120 600 1190 625" fill="none" stroke="#d95f3f" stroke-width="13" marker-end="url(#arrow)"/>
+  <path d="M1110 500 C1160 542 1210 570 1280 582" fill="none" stroke="#d95f3f" stroke-width="13" marker-end="url(#arrow)"/>
+  <path d="M580 512 l26 28 -20 36 30 32 -22 38" fill="none" stroke="#d95f3f" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#f7fafc" stroke="#334752" stroke-width="5">
+    <circle cx="1030" cy="556" r="12"/><circle cx="1142" cy="600" r="12"/><circle cx="1260" cy="640" r="12"/>
+  </g>
+  <path d="M1027 548 L1017 475 M1140 592 L1132 500 M1258 632 L1254 545" stroke="#334752" stroke-width="4" stroke-dasharray="10 10"/>
+  <rect x="70" y="70" width="600" height="96" rx="18" fill="#ffffff" opacity=".9"/>
+  <text x="104" y="112" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#1f3440">Erdrutsch fachlich prüfen</text>
+  <text x="104" y="148" font-family="Arial, sans-serif" font-size="22" fill="#425466">Bewegung, Rissbild und Kausalität getrennt dokumentieren</text>
+</svg>
