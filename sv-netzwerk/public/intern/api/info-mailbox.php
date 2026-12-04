@@ -129,13 +129,25 @@ try {
         $sender = $email === 'ws@sv-schuett.eu' ? 'Susanne Wächter' : 'Christian Wächter';
         apiJson(['ok'=>true] + infoMailboxMessage($action, $sender));
     }
-    if (!in_array($method, ['GET','POST'], true) || !in_array($action, $method === 'GET' ? ['list','read','attachment'] : ['seen','move'], true)) {
+    if (!in_array($method, ['GET','POST'], true) || !in_array($action, $method === 'GET' ? ['list','read','attachment'] : ['seen','move','search','trash_preview','trash_empty'], true)) {
         apiError(405, 'Unbekannter Postfachvorgang.');
     }
     $request = ['action'=>$action, 'folder'=>infoMailboxFolder($_GET['folder'] ?? 'inbox')];
-    if ($action === 'list') {
+    if ($action === 'search') {
+        $filter = requestBody();
+        $query = is_string($filter['query'] ?? null) ? trim($filter['query']) : '';
+        if (!mb_check_encoding($query, 'UTF-8') || mb_strlen($query) < 2 || mb_strlen($query) > 160 || preg_match('/[\\x00-\\x1f\\x7f]/', $query)) {
+            apiError(400, 'Bitte einen Suchbegriff mit 2 bis 160 Zeichen eingeben.');
+        }
+        $request['query'] = $query;
+        $request['page'] = max(0, (int)($filter['page'] ?? 0));
+    } elseif ($action === 'trash_empty') {
+        $body = requestBody();
+        if (!is_string($body['snapshot'] ?? null) || !preg_match('/^[a-f0-9]{64}$/D', $body['snapshot'])) apiError(400, 'Bitte das Leeren des Papierkorbs bestätigen.');
+        $request['snapshot'] = $body['snapshot'];
+    } elseif ($action === 'list') {
         $request['page'] = max(0, min(500, (int)($_GET['page'] ?? 0)));
-    } else {
+    } elseif ($action !== 'trash_preview') {
         $request['uid'] = infoMailboxId($_GET['uid'] ?? null);
         $request['validity'] = infoMailboxId($_GET['validity'] ?? null);
     }

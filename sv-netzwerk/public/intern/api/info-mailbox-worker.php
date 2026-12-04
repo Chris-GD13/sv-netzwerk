@@ -180,9 +180,77 @@ def attachments(message):
             if not part.is_multipart() and header(part, 'content-id').strip('<>') != 'sv-netzwerk-logo'
             and (part.get_filename() or part.get_content_disposition() == 'attachment')]
 
+def matched_uids(conn, query=None, include_deleted=False):
+    if query is None:
+        result = conn.uid('SEARCH', None, 'ALL' if include_deleted else 'UNDELETED')
+    elif query.isascii():
+        result = conn.uid('SEARCH', None, 'UNDELETED', 'TEXT', quoted(query))
+    else:
+        conn.literal = query.encode('utf-8')
+        result = conn.uid('SEARCH', 'CHARSET', 'UTF-8', 'UNDELETED', 'TEXT')
+    data = accepted(result)
+    return sorted(set(re.findall(rb'\d+', data[0] or b'')), key=int)
+
+def list_messages(conn, uids):
+    if not uids:
+        return []
+    fields = '(UID FLAGS BODY.PEEK[HEADER.FIELDS (' + HEADER_FIELDS + ')])'
+    return [metadata(decode_message(raw), uid, seen) for uid, seen, raw in
+            records(accepted(conn.uid('FETCH', b','.join(uids), fields)))]
+
+def search_mail(conn, available, labels, req):
+    page = req['page']
+    start = page * 35
+    end = start + 35
+    messages = []
+    failed = []
+    total = 0
+    for key, path in available.items():
+        try:
+            validity = select(conn, path)
+            uids = matched_uids(conn, req['query'])
+            first = max(0, start - total)
+            last = max(0, end - total)
+            if first < last:
+                batch = list_messages(conn, uids[::-1][first:last])
+                batch.sort(key=lambda message: int(message['uid']), reverse=True)
+                messages.extend(message | {'folder': key, 'validity': validity} for message in batch)
+            total += len(uids)
+        except (ValueError, imaplib.IMAP4.error, OSError):
+            failed.append(key)
+    if len(failed) == len(available):
+        raise ValueError('Die Suche war in keinem Ordner möglich.')
+    return {'folders': list(available), 'folderLabels': labels, 'page': page, 'total': total,
+            'messages': messages, 'failedFolders': failed, 'more': total > end}
+
+def empty_trash(conn, available, req):
+    path = available.get('trash')
+    if not path:
+        raise ValueError('Der IONOS-Papierkorb ist nicht verfügbar.')
+    preview = req['action'] == 'trash_preview'
+    validity = select(conn, path, readonly=preview)
+    uids = matched_uids(conn, include_deleted=True)
+    snapshot = hashlib.sha256(path.encode('ascii') + b':' + validity.encode('ascii') + b':' + b','.join(uids)).hexdigest()
+    supported = 'UIDPLUS' in conn.capabilities or 'IMAP4REV2' in conn.capabilities
+    if preview:
+        return {'count': len(uids), 'snapshot': snapshot, 'canPurge': supported}
+    if not supported:
+        raise ValueError('IONOS unterstützt das gezielte endgültige Löschen für dieses Postfach nicht.')
+    if req['snapshot'] != snapshot:
+        raise ValueError('Der Papierkorb hat sich geändert. Bitte nochmals prüfen und bestätigen.')
+    for start in range(0, len(uids), 150):
+        batch = b','.join(uids[start:start + 150])
+        accepted(conn.uid('STORE', batch, '+FLAGS.SILENT', '(\\Deleted)'))
+        accepted(conn.uid('EXPUNGE', batch))
+    return {'removed': len(uids)}
+
 def execute(conn, req):
     available, labels = folders(conn)
     action = req['action']
+    if action == 'search':
+        return search_mail(conn, available, labels, req)
+    if action in ('trash_preview', 'trash_empty'):
+        return empty_trash(conn, available, req)
     if action == 'append':
         folder = req['folder']
         if folder not in ('sent', 'drafts') or folder not in available:
@@ -201,17 +269,12 @@ def execute(conn, req):
     writable = action in ('seen', 'move')
     validity = select(conn, folder, readonly=not writable)
     if action == 'list':
-        result = accepted(conn.uid('SEARCH', None, 'UNDELETED'))
-        uids = (result[0] or b'').split()
+        uids = matched_uids(conn)
         page = req['page'] if key == req['folder'] else 0
         end = max(0, len(uids) - page * 35)
         visible = uids[max(0, end - 35):end]
-        messages = []
-        if visible:
-            fields = '(UID FLAGS BODY.PEEK[HEADER.FIELDS (' + HEADER_FIELDS + ')])'
-            data = accepted(conn.uid('FETCH', b','.join(visible), fields))
-            messages = [metadata(decode_message(raw), uid, seen) for uid, seen, raw in records(data)]
-            messages.sort(key=lambda item: int(item['uid']), reverse=True)
+        messages = list_messages(conn, visible)
+        messages.sort(key=lambda item: int(item['uid']), reverse=True)
         return {'folders': list(available), 'folderLabels': labels, 'folder': key, 'page': page,
                 'messages': messages, 'validity': validity, 'more': end > 35}
     if req['validity'] != validity:

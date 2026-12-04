@@ -11,10 +11,15 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
       <a href="https://mail.ionos.de/" target="_blank" rel="noopener noreferrer">Abwesenheitsnotiz in IONOS ↗</a>
     </div>
   </header>
+  <form id="mail-search" class="mail-search" hidden>
+    <input id="mail-query" type="search" aria-label="Alle Ordner durchsuchen" placeholder="Alle Ordner durchsuchen" minlength="2" maxlength="160" required />
+    <button class="primary" type="submit">Suchen</button><button type="button" id="mail-clear-search" hidden>Suche beenden</button>
+  </form>
   <p id="mail-status" role="status" aria-live="polite"></p>
   <section class="mail-workspace" id="mail-workspace" hidden>
     <aside class="mail-list-panel">
       <label>Ordner<select id="mail-folders"></select></label>
+      <button type="button" id="mail-empty-trash" class="mail-danger" hidden>Papierkorb leeren</button>
       <ul id="mail-list" aria-label="Nachrichten"></ul>
       <div class="mail-actions">
         <button type="button" id="mail-prev" disabled>Zurück</button>
@@ -30,12 +35,22 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
           <button type="button" id="mail-forward">Weiterleiten</button>
           <button type="button" id="mail-seen"></button>
           <select id="mail-move" aria-label="Verschieben nach"></select>
+          <button type="button" id="mail-delete" class="mail-danger">In den Papierkorb</button>
         </div>
         <div id="mail-body"></div>
         <ul id="mail-attachments" aria-label="Anhänge"></ul>
       </div>
     </article>
   </section>
+  <dialog id="mail-trash-confirm" aria-labelledby="mail-trash-title" aria-describedby="mail-trash-summary">
+    <h2 id="mail-trash-title">Papierkorb leeren</h2>
+    <p id="mail-trash-summary"></p>
+    <p id="mail-trash-error" role="status"></p>
+    <div class="mail-actions">
+      <button type="button" id="mail-cancel-trash" autofocus>Abbrechen</button>
+      <button type="button" id="mail-confirm-trash" class="mail-danger">Endgültig löschen</button>
+    </div>
+  </dialog>
   <dialog id="mail-composer">
     <form id="mail-form">
       <h2 id="mail-compose-title">Neue E-Mail</h2>
@@ -61,6 +76,10 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
   [hidden] { display: none !important; }
   .mail-heading, .mail-actions, .mail-sender { display:flex; flex-wrap:wrap; align-items:center; gap: .65rem; }
   .mail-heading { justify-content:space-between; margin-bottom:1.2rem; }
+  .mail-search { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1rem; }
+  .mail-search input { flex:1 1 16rem; min-width:0; }
+  .mail-danger { color:#a32c29; border-color:#c99592; }
+  #mail-empty-trash { margin-top:.65rem; }
   .mail-heading h1 { margin:0; font-size:clamp(2rem,4vw,3rem); color:#102a43; }
   p { color:#405c72; }
   .mail-heading p, #mail-details { margin:.25rem 0 1rem; }

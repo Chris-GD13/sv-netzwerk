@@ -1,7 +1,7 @@
 const api = '/intern/api/info-mailbox.php';
 const byId = (id) => document.getElementById('mail-' + id);
 const folderNames = { inbox: 'Posteingang', sent: 'Gesendet', drafts: 'Entwürfe', archive: 'Archiv', trash: 'Papierkorb' };
-const state = { folder: 'inbox', page: 0, validity: '', folders: [], folderLabels: {}, selected: null, request: 0, selection: 0 };
+const state = { folder: 'inbox', page: 0, query: '', validity: '', folders: [], folderLabels: {}, selected: null, request: 0, selection: 0 };
 const folderLabel = (folder) => state.folderLabels[folder] ?? folderNames[folder];
 const controls = byId('controls');
 const panel = byId('workspace');
@@ -30,7 +30,9 @@ async function request(action, options = {}, init = {}) {
 }
 
 const post = (body) => ({ method: 'POST', headers: { 'X-Portal-Mailbox': '1' }, body });
-const locate = (uid, folder = state.folder, validity = state.validity) => ({ folder, validity, uid });
+const locate = (message) => ({ folder: message.folder ?? state.folder, validity: message.validity ?? state.validity, uid: message.uid });
+const messageKey = (message) => locate(message).folder + ':' + message.uid;
+const postJson = (value) => ({ ...post(JSON.stringify(value)), headers: { ...post().headers, 'Content-Type': 'application/json' } });
 
 function dateLabel(value) {
   const timestamp = new Date(value);
@@ -49,15 +51,16 @@ function showSelection(message) {
   byId('details').textContent = [message.sender, dateLabel(message.date), message.to && 'An ' + message.to].filter(Boolean).join(' · ');
   byId('body').textContent = message.body || '';
   byId('seen').textContent = message.seen ? 'Als ungelesen markieren' : 'Als gelesen markieren';
-  byId('reply').textContent = state.folder === 'drafts' ? 'Entwurf öffnen' : 'Antworten';
-  byId('reply').disabled = state.folder !== 'drafts' && !message.reply;
-  byId('forward').hidden = state.folder === 'drafts';
-  byId('move').replaceChildren(new Option('Verschieben nach …', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderLabel(folder), folder)));
+  byId('reply').textContent = message.folder === 'drafts' ? 'Entwurf öffnen' : 'Antworten';
+  byId('reply').disabled = message.folder !== 'drafts' && !message.reply;
+  byId('forward').hidden = message.folder === 'drafts';
+  byId('delete').hidden = message.folder === 'trash' || !state.folders.includes('trash');
+  byId('move').replaceChildren(new Option('Verschieben nach …', ''), ...state.folders.filter((folder) => folder !== message.folder && folder !== 'trash').map((folder) => new Option(folderLabel(folder), folder)));
   byId('attachments').replaceChildren(...message.attachments.map(({ index, name }) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.textContent = name;
-    link.href = url('attachment', { ...locate(message.uid), index }).href;
+    link.href = url('attachment', { ...locate(message), index }).href;
     link.download = '';
     item.append(link);
     return item;
@@ -71,9 +74,12 @@ async function load(reset = false) {
     state.selected = null;
     showSelection(null);
   }
-  status.textContent = 'Postfach wird geladen …';
+  const query = state.query;
+  status.textContent = query ? 'Alle Ordner werden durchsucht …' : 'Postfach wird geladen …';
   try {
-    const data = await request('list', { folder: state.folder, page: state.page });
+    const data = query
+      ? await request('search', {}, postJson({ query, page: state.page }))
+      : await request('list', { folder: state.folder, page: state.page });
     if (ticket !== state.request) return;
     if (data.folder && data.folder !== state.folder) {
       state.folder = data.folder;
@@ -85,50 +91,56 @@ async function load(reset = false) {
     state.folders = data.folders;
     state.folderLabels = data.folderLabels || {};
     state.signature = data.signature;
-    if (state.selected && state.validity !== data.validity) {
+    if (!query && state.selected && state.validity !== data.validity) {
       state.selection++;
       state.selected = null;
       showSelection(null);
     }
     state.validity = data.validity;
-    controls.hidden = panel.hidden = false;
+    controls.hidden = panel.hidden = byId('search').hidden = false;
+    byId('clear-search').hidden = !query;
+    byId('empty-trash').hidden = !!query || state.folder !== 'trash';
     byId('folders').replaceChildren(...data.folders.map((folder) => new Option(folderLabel(folder), folder, false, folder === state.folder)));
     list.replaceChildren(...data.messages.map((message) => {
       const row = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
+      const target = locate(message);
       button.dataset.uid = message.uid;
+      button.dataset.messageKey = messageKey(target);
       button.toggleAttribute('data-unread', !message.seen);
-      button.setAttribute('aria-current', String(state.selected?.uid === message.uid));
+      button.setAttribute('aria-current', String(!!state.selected && messageKey(state.selected) === messageKey(target)));
       const subject = document.createElement('strong');
       subject.textContent = message.subject || '(Ohne Betreff)';
       const details = document.createElement('span');
-      details.textContent = [state.folder === 'sent' ? message.to : message.sender, dateLabel(message.date)].filter(Boolean).join(' · ');
+      details.textContent = [query && folderLabel(target.folder), target.folder === 'sent' ? message.to : message.sender, dateLabel(message.date)].filter(Boolean).join(' · ');
       button.append(subject, details);
-      button.addEventListener('click', () => openMessage(message.uid));
+      button.addEventListener('click', () => openMessage(target));
       row.append(button);
       return row;
     }));
     if (state.selected) showSelection(state.selected);
     byId('prev').disabled = state.page === 0;
     byId('next').disabled = !data.more;
-    status.textContent = data.messages.length ? '' : 'In diesem Ordner liegen keine Nachrichten.';
+    const searchSummary = data.total === 1 ? '1 Treffer' : data.total + ' Treffer';
+    const notes = [query && (data.total ? searchSummary : 'Keine Treffer in den durchsuchten Ordnern.'),
+      query && data.failedFolders?.length && ('Suche nicht verfügbar in ' + data.failedFolders.map(folderLabel).join(', ') + '.')];
+    status.textContent = query ? notes.filter(Boolean).join(' ') : data.messages.length ? '' : 'In diesem Ordner liegen keine Nachrichten.';
   } catch (error) {
     if (ticket === state.request) status.textContent = error.message;
   }
 }
 
-async function openMessage(uid) {
+async function openMessage(target) {
   const ticket = ++state.selection;
-  const target = locate(uid);
   status.textContent = 'Nachricht wird geladen …';
   try {
     const data = await request('read', target);
     if (ticket !== state.selection) return;
-    state.selected = data.message;
+    state.selected = { ...data.message, ...target };
     status.textContent = '';
-    showSelection(data.message);
-    for (const button of list.querySelectorAll('button[data-uid]')) button.setAttribute('aria-current', String(button.dataset.uid === uid));
+    showSelection(state.selected);
+    for (const button of list.querySelectorAll('button[data-uid]')) button.setAttribute('aria-current', String(button.dataset.messageKey === messageKey(target)));
     if (!data.message.seen) await markSeen(true);
   } catch (error) {
     if (ticket === state.selection) status.textContent = error.message;
@@ -139,10 +151,10 @@ async function markSeen(seen) {
   const message = state.selected;
   if (!message) return;
   try {
-    await request('seen', { ...locate(message.uid), seen: seen ? '1' : '0' }, post());
+    await request('seen', { ...locate(message), seen: seen ? '1' : '0' }, post());
     if (message !== state.selected) return;
     message.seen = seen;
-    list.querySelector('button[data-uid="' + message.uid + '"]')?.toggleAttribute('data-unread', !seen);
+    [...list.querySelectorAll('button[data-uid]')].find((button) => button.dataset.messageKey === messageKey(message))?.toggleAttribute('data-unread', !seen);
     byId('seen').textContent = seen ? 'Als ungelesen markieren' : 'Als gelesen markieren';
   } catch (error) {
     if (message === state.selected) status.textContent = error.message;
@@ -157,7 +169,7 @@ function compose(mode) {
   composer = {
     mode,
     original,
-    target: original && locate(original.uid),
+    target: original && locate(original),
     thread: mode === 'reply' ? original.messageId : '',
   };
   byId('compose-title').textContent = { new: 'Neue E-Mail', reply: 'Antworten', forward: 'Weiterleiten', edit: 'Entwurf öffnen' }[mode];
@@ -233,24 +245,112 @@ form.addEventListener('submit', async (event) => {
 dialog.addEventListener('cancel', (event) => { if (submitting) event.preventDefault(); });
 byId('close').addEventListener('click', () => dialog.close());
 byId('new').addEventListener('click', () => compose('new'));
-byId('reply').addEventListener('click', () => compose(state.folder === 'drafts' ? 'edit' : 'reply'));
+byId('reply').addEventListener('click', () => compose(state.selected?.folder === 'drafts' ? 'edit' : 'reply'));
 byId('forward').addEventListener('click', () => compose('forward'));
 byId('seen').addEventListener('click', () => state.selected && markSeen(!state.selected.seen));
 byId('refresh').addEventListener('click', () => load());
-byId('folders').addEventListener('change', (event) => { state.folder = event.target.value; state.page = 0; load(true); });
+byId('folders').addEventListener('change', (event) => {
+  state.folder = event.target.value;
+  clearSearch();
+});
 byId('prev').addEventListener('click', () => { state.page--; load(true); });
 byId('next').addEventListener('click', () => { state.page++; load(true); });
-byId('move').addEventListener('change', async (event) => {
-  const target = event.target.value;
-  if (!target || !state.selected) return;
+
+async function moveSelected(target, success) {
+  const selected = state.selected;
+  if (!target || !selected || state.moving) return;
+  state.moving = true;
+  byId('move').disabled = byId('delete').disabled = true;
   try {
-    await request('move', { ...locate(state.selected.uid), target }, post());
+    await request('move', { ...locate(selected), target }, post());
     await load(true);
-    status.textContent = 'Nachricht verschoben.';
+    status.textContent = success;
   } catch (error) {
-    event.target.value = '';
+    byId('move').value = '';
     status.textContent = error.message;
+  } finally {
+    state.moving = false;
+    byId('move').disabled = byId('delete').disabled = false;
+  }
+}
+
+function clearSearch() {
+  state.query = '';
+  state.page = 0;
+  byId('query').value = '';
+  load(true);
+}
+
+byId('search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const query = byId('query').value.trim();
+  if (query.length < 2) {
+    status.textContent = 'Bitte mindestens zwei Zeichen eingeben.';
+    return;
+  }
+  state.query = query;
+  state.page = 0;
+  load(true);
+});
+byId('clear-search').addEventListener('click', clearSearch);
+byId('move').addEventListener('change', (event) => moveSelected(event.target.value, 'Nachricht verschoben.'));
+byId('delete').addEventListener('click', () => moveSelected('trash', 'Nachricht in den Papierkorb verschoben.'));
+
+const trashDialog = byId('trash-confirm');
+const trashError = byId('trash-error');
+let trashSnapshot = '';
+let emptying = false;
+byId('empty-trash').addEventListener('click', async () => {
+  const button = byId('empty-trash');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const { count, snapshot, canPurge } = await request('trash_preview', {}, post());
+    if (!count) {
+      status.textContent = 'Der Papierkorb ist bereits leer.';
+      return;
+    }
+    if (!canPurge) {
+      status.textContent = 'Der Papierkorb kann für dieses Postfach nur in IONOS Webmail endgültig geleert werden.';
+      return;
+    }
+    if (state.folder !== 'trash' || state.query) return;
+    trashSnapshot = snapshot;
+    byId('trash-summary').textContent = count === 1
+      ? 'Eine Nachricht wird endgültig gelöscht.'
+      : count + ' Nachrichten werden endgültig gelöscht.';
+    trashError.textContent = '';
+    byId('confirm-trash').disabled = false;
+    trashDialog.showModal();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 });
+
+byId('confirm-trash').addEventListener('click', async () => {
+  if (emptying || !trashSnapshot) return;
+  const snapshot = trashSnapshot;
+  trashSnapshot = '';
+  emptying = true;
+  byId('confirm-trash').disabled = byId('cancel-trash').disabled = true;
+  trashError.textContent = '';
+  try {
+    const result = await request('trash_empty', {}, postJson({ snapshot }));
+    trashDialog.close();
+    state.page = 0;
+    await load(true);
+    status.textContent = result.removed === 1 ? 'Eine Nachricht endgültig gelöscht.' : result.removed + ' Nachrichten endgültig gelöscht.';
+  } catch (error) {
+    trashError.textContent = error.message;
+  } finally {
+    emptying = false;
+    byId('cancel-trash').disabled = false;
+  }
+});
+
+trashDialog.addEventListener('cancel', (event) => { if (emptying) event.preventDefault(); });
+byId('cancel-trash').addEventListener('click', () => trashDialog.close());
 
 load();
