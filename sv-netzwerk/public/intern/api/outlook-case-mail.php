@@ -179,6 +179,15 @@ try {
         apiJson(['ok' => true, 'sender' => $profile['sender'], 'sender_name' => $profile['sender_name']]);
     }
 
+    if ($action === 'standalone_preview') {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') apiError(405, 'POST erforderlich.');
+        $text = trim((string)(requestBody()['body'] ?? ''));
+        if ($text === '') apiError(422, 'Bitte zuerst einen Nachrichtentext eingeben.');
+        $logo = svnetBrandLogo();
+        header('Cache-Control: no-store');
+        apiJson(['ok'=>true,'html'=>portal2MailHtml(standaloneMailText($text), 'data:image/jpeg;base64,'.base64_encode($logo['bytes']))]);
+    }
+
     if ($action === 'send') {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') apiError(405, 'POST erforderlich.');
         $to = omValidRecipients((string)($_POST['to'] ?? ''));
@@ -206,7 +215,7 @@ try {
         if ($standalone) {
             if (preg_match('/[\r\n]/', $subject)) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
             $addresses = static fn(array $recipients): array => array_column(array_column($recipients, 'emailAddress'), 'address');
-            standaloneMailSend($subject, omHtml(standaloneMailText($text)), $addresses($to), $addresses($cc), $addresses($bcc));
+            standaloneMailSend($subject, standaloneMailText($text), $addresses($to), $addresses($cc), $addresses($bcc));
             apiJson(['ok'=>true, 'subject'=>$subject, 'sender'=>PORTAL2_MAIL_FROM]);
         }
 

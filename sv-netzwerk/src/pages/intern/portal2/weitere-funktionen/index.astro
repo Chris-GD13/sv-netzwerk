@@ -32,7 +32,8 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       <div class="p2-field p2-field--full"><label for="mail-subject">Betreff</label><input id="mail-subject" required placeholder="Freigabe Kostenvoranschlag"></div>
       <div class="p2-field p2-field--full"><label for="mail-body">Nachricht</label><textarea id="mail-body" rows="9" required placeholder="Text der E-Mail"></textarea></div>
       <div class="p2-field p2-field--full"><label for="mail-files">KVA, Rechnung oder weitere Anhänge</label><div id="mail-drop" class="mail-drop" tabindex="0" role="button">Dateien hierher ziehen und ablegen oder über die Dateiauswahl hinzufügen<br><small>Für den Versand zusammen bis 70 MB</small></div><input id="mail-files" type="file" multiple></div>
-      <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">KVA / Rechnung auslesen</button><button class="p2-action" type="submit">E-Mail senden</button></div>
+      <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">KVA / Rechnung auslesen</button><button class="p2-action p2-action--secondary" id="mail-preview-button" type="button">Formatierte Vorschau</button><button class="p2-action" type="submit">E-Mail senden</button></div>
+      <iframe id="mail-preview" class="p2-field--full" title="Formatierte E-Mail-Vorschau" sandbox hidden style="width:100%;min-height:410px;border:1px solid #d7e0e6;border-radius:4px;background:white"></iframe>
     </form>
     <div id="mail-message" class="p2-message" hidden></div>
   </section>
@@ -54,6 +55,31 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
 (() => {
   const q = (id) => document.getElementById(id);
   const mailApi = '/intern/api/outlook-case-mail.php';
+  const preview = q('mail-preview');
+  q('mail-body').addEventListener('input', () => { preview.hidden = true; });
+  q('mail-preview-button').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const status = q('mail-message');
+    const body = q('mail-body').value.trim();
+    button.disabled = true;
+    preview.hidden = true;
+    try {
+      const response = await fetch(mailApi + '?action=standalone_preview', {
+        method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({body}),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Vorschau konnte nicht erstellt werden.');
+      if (body !== q('mail-body').value.trim()) return;
+      preview.srcdoc = data.html;
+      preview.hidden = false;
+      status.hidden = true;
+    } catch (error) {
+      status.hidden = false;
+      status.className = 'p2-message is-error';
+      status.textContent = error.message;
+    } finally { button.disabled = false; }
+  });
   fetch(mailApi + '?action=status&standalone=1', { credentials: 'same-origin', cache: 'no-store' })
     .then(async (response) => {
       if (!response.ok) throw new Error('Absender konnte nicht geprüft werden.');
@@ -99,6 +125,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       const quote = a.quote_number ? ' ' + a.quote_number : '';
       const totals = net !== null && gross !== null ? ' über netto ' + money(net) + ' bzw. ' + money(gross) + ' brutto' : '';
       q('mail-body').value = salutation + '\n\n' + 'der vorgelegte ' + documentLabel + quote + totals + ' wird hiermit zur Ausführung freigegeben.';
+      preview.hidden = true;
       message.textContent = 'Unterlage ausgelesen. Bitte Empfänger prüfen und anschließend senden.';
     } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
   });
@@ -119,6 +146,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       if (!response.ok || !data.ok) throw new Error(data.error || 'E-Mail konnte nicht versendet werden.');
       message.textContent = 'E-Mail wurde gesendet. Absender: ' + data.sender;
       q('mail-files').value = ''; q('mail-body').value = '';
+      preview.hidden = true;
     } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
     finally { button.disabled = false; }
   });

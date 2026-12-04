@@ -32,6 +32,11 @@
   Bei einem Konfigurations- oder Versandfehler wird der Fehler angezeigt und der
   Versand abgebrochen. Persönliche Postfächer und Outlook dienen nicht als Fallback.
   Zugangsdaten bleiben in der geschützten Laufzeitkonfiguration.
+- Externe SV-Netzwerk-Mails verwenden das offizielle Inline-Logo, sichtbare
+  Absatzabstände, zusammenhängende Adressblöcke und eine vollständige Signatur.
+  Neue Versandfunktionen übernehmen das gemeinsame HTML-Layout. Vor einem
+  manuell ausgelösten Versand ist die formatierte Fassung im verwendeten
+  Versandweg zu prüfen.
 
 ## Allgemein
 

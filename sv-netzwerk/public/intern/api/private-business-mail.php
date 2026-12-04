@@ -68,8 +68,7 @@ function pbPortal2Dispatch(PDO $db, array $record, string $key, array $detail, a
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Versanddatei konnte nicht vorbereitet werden.');
     try {
-        $html = nl2br(htmlspecialchars($detail['body'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-        portal2MailMime($stream, $detail['subject'], $html, $recipients, [], $attachments, $key);
+        portal2MailMime($stream, $detail['subject'], $detail['body'], $recipients, [], $attachments, $key);
         $eml = stream_get_contents($stream, -1, 0);
         if ($eml === false) throw new RuntimeException('Versanddatei konnte nicht gelesen werden.');
         $folder = pbFolder((string)$record['folder_id'], 'E-Mails');

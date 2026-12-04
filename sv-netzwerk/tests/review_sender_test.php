@@ -36,7 +36,8 @@ $file = tmpfile();
 $mime = tmpfile();
 $bytes = str_repeat("Beleg\x00\xff", 12000);
 fwrite($file, $bytes);
-portal2MailMime($mime, 'Freigabe KVA', '<strong>Freigegeben</strong>', ['first@example.invalid'], [], [
+$formatted = "Guten Tag,\r\n\r\n<Freigabe> & Rückfrage\r\n \r\nFeldstraße 108\r\n58791 Werdohl";
+portal2MailMime($mime, 'Freigabe KVA', $formatted, ['first@example.invalid'], [], [
     ['name'=>'Angebot über 1.000 €.pdf', 'path'=>stream_get_meta_data($file)['uri']],
 ]);
 rewind($mime);
@@ -49,6 +50,14 @@ if (!str_starts_with($message, "From: SV-Netzwerk <info@sv-netzwerk.eu>\r\nTo: f
 }
 fclose($mime);
 fclose($file);
+$html = portal2MailHtml($formatted, 'cid:sv-netzwerk-logo');
+if (substr_count($html, '<p style="margin:0 0 16px;') !== 3
+    || !str_contains($html, 'src="cid:sv-netzwerk-logo"')
+    || !str_contains($html, '&lt;Freigabe&gt; &amp; Rückfrage')
+    || !str_contains($html, "Feldstraße 108<br>\n58791 Werdohl")
+    || !str_contains($message, chunk_split(base64_encode($html), 76, "\r\n"))) {
+    throw new RuntimeException('Versand muss Logo, Absatzabstände und Zeilen im Adressblock bewahren.');
+}
 echo "E-Mail ohne Fall verwendet den IONOS-Absender, eine Signatur und unveränderte Anhänge.\n";
 
 $mime = tmpfile();

@@ -77,7 +77,7 @@ function standaloneMailWrite($stream, string $value): void
     if (fwrite($stream, $value) !== strlen($value)) throw new RuntimeException('Die Versanddatei konnte nicht vollständig erstellt werden.');
 }
 
-function portal2MailMime($stream, string $subject, string $html, array $to, array $cc, array $attachments, ?string $dispatchKey = null): void
+function portal2MailMime($stream, string $subject, string $text, array $to, array $cc, array $attachments, ?string $dispatchKey = null): void
 {
     if (strpbrk($subject, "\r\n") !== false) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
     $boundary = $dispatchKey === null ? bin2hex(random_bytes(16)) : hash('sha256', $dispatchKey);
@@ -85,6 +85,7 @@ function portal2MailMime($stream, string $subject, string $html, array $to, arra
     $related = 'sv-related-'.$boundary;
     $messageId = $dispatchKey === null ? '' : 'Message-ID: <'.$boundary."@sv-netzwerk.eu>\r\n";
     $logo = svnetBrandLogo();
+    $html = portal2MailHtml($text, 'cid:'.$logo['content_id']);
     $encoded = static fn(string $name): string => chunk_split(base64_encode($name), 76, "\r\n");
     $toHeader = $to ? implode(",\r\n ", $to) : 'undisclosed-recipients:;';
     $ccHeader = $cc ? "Cc: ".implode(",\r\n ", $cc)."\r\n" : '';
@@ -94,7 +95,7 @@ function portal2MailMime($stream, string $subject, string $html, array $to, arra
         ."MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixed\"\r\n\r\n"
         ."--$mixed\r\nContent-Type: multipart/related; boundary=\"$related\"\r\n\r\n"
         ."--$related\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
-        .$encoded('<div style="font-family:Arial,sans-serif;color:#17324a"><p><img src="cid:'.$logo['content_id'].'" width="300" alt="SV-Netzwerk"></p><p>'.$html.'</p></div>')
+        .$encoded($html)
         ."--$related\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\n"
         ."Content-Disposition: inline; filename=\"".$logo['name']."\"\r\nContent-ID: <".$logo['content_id'].">\r\n\r\n"
         .$encoded($logo['bytes'])."--$related--\r\n");
@@ -127,13 +128,27 @@ function portal2MailMime($stream, string $subject, string $html, array $to, arra
     standaloneMailWrite($stream, "--$mixed--\r\n");
 }
 
-function standaloneMailSend(string $subject, string $html, array $to, array $cc, array $bcc): void
+function portal2MailHtml(string $text, string $logoSource): string
+{
+    $text = trim(str_replace(["\r\n","\r"],"\n",$text));
+    $paragraphs = preg_split('/\n(?:[ \t]*\n)+/', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $body = '';
+    foreach ($paragraphs as $paragraph) {
+        $body .= '<p style="margin:0 0 16px;line-height:1.55">'.nl2br($escape($paragraph), false).'</p>';
+    }
+    return '<div style="font-family:Arial,sans-serif;font-size:15px;color:#17324a">'
+        .'<p style="margin:0 0 24px"><img src="'.$escape($logoSource).'" width="300" alt="SV-Netzwerk" style="display:block;max-width:100%;height:auto;border:0"></p>'
+        .$body.'</div>';
+}
+
+function standaloneMailSend(string $subject, string $text, array $to, array $cc, array $bcc): void
 {
     $attachments = standaloneMailUploads($_FILES);
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Versanddatei konnte nicht vorbereitet werden.');
     try {
-        portal2MailMime($stream, $subject, $html, $to, $cc, $attachments);
+        portal2MailMime($stream, $subject, $text, $to, $cc, $attachments);
         // Bcc addresses exist only in the SMTP envelope.
         portal2MailTransmit($stream, array_values(array_unique([...$to, ...$cc, ...$bcc])));
     } finally {
