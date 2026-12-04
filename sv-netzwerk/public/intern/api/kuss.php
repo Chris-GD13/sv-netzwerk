@@ -2,7 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/kuss-core.php';
+require_once __DIR__ . '/kuss-import-core.php';
 commonHeaders();
+header('Cache-Control: no-store');
 $user = requireAuth(); $owner = (int)$user['id'];
 $action = (string)($_GET['action'] ?? 'status');
 $method = (string)($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -11,16 +13,20 @@ $csrf = $_SESSION['kuss_csrf'];
 // Release the session before any remote API call.
 session_write_close();
 try {
-    if (!in_array($action, ['status', 'connect', 'jobs'], true)) apiError(404, 'Unbekannte KUSS-Aktion.');
-    if (($action === 'connect' && $method !== 'POST') || ($action !== 'connect' && $method !== 'GET')) apiError(405, 'HTTP-Methode nicht zulässig.');
+    if (!in_array($action, ['status', 'connect', 'jobs', 'job', 'operation', 'document'], true)) apiError(404, 'Unbekannte KUSS-Aktion.');
+    $write = in_array($action, ['connect','operation','document'], true);
+    if ($method !== ($write ? 'POST' : 'GET')) apiError(405, 'HTTP-Methode nicht zulässig.');
     $pdo = db(); kussSchema($pdo); $connection = kussConnection($pdo, $owner);
     if ($action === 'status') apiJson(['ok' => true, 'connected' => $connection !== null,
         'expires_at' => $connection['expires_at'] ?? null, 'verified_at' => $connection['verified_at'] ?? null,
         'csrf' => $csrf]);
-    if ($action === 'connect') {
-        if (!str_starts_with(strtolower((string)($_SERVER['CONTENT_TYPE'] ?? '')), 'application/json')) apiError(415, 'JSON erforderlich.');
+    if ($write) {
         if (!hash_equals($csrf, (string)($_SERVER['HTTP_X_KUSS_CSRF'] ?? ''))) apiError(403, 'Sitzungsprüfung fehlgeschlagen.');
         if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://www.sv-netzwerk.eu') apiError(403, 'Ungültiger Ursprung.');
+        $type = $action === 'document' ? 'multipart/form-data' : 'application/json';
+        if (!str_starts_with(strtolower((string)($_SERVER['CONTENT_TYPE'] ?? '')), $type)) apiError(415, 'Unzulässiges Anfrageformat.');
+    }
+    if ($action === 'connect') {
         $token = trim((string)(requestBody()['token'] ?? '')); $claims = kussTokenClaims($token);
         $cipher = kussEncrypt($token, env('APP_SECRET'), $owner);
         // Failed verification leaves the existing working connection untouched.
@@ -34,7 +40,68 @@ try {
     }
     if ($connection === null) apiError(409, 'Für deine Anmeldung ist noch keine KUSS-API-Verbindung eingerichtet.');
     $token = kussDecrypt($connection['token_ciphertext'], env('APP_SECRET'), $owner);
-    apiJson(['ok' => true] + kussPublicJobs(kussRequestJobs($token, kussJobsQuery($_GET))));
+    if ($action === 'jobs') apiJson(['ok' => true] + kussPublicJobs(kussRequestJobs($token, kussJobsQuery($_GET))));
+    if ($action === 'job') {
+        $id = kussIdentifier($_GET['id'] ?? null);
+        $raw = kussRequestJob($token, $id)['data'] ?? [];
+        $job = kussPublicJobs(['data'=>[$raw]])['jobs'][0] ?? null;
+        if ($job === null) apiError(502, 'KUSS hat keine Auftragsdaten geliefert.');
+        $a = kussResourceAttributes($raw);
+        $job['assignment'] = (string)($a['extent-content'] ?? '');
+        $job['report_type'] = (string)($a['extent-report-type-translated'] ?? $a['extent-report-type'] ?? '');
+        $messages = kussRequestJobMessages($token, $id)['data'] ?? [];
+        $timeline = [];
+        foreach ($messages as $message) {
+            if (!is_array($message)) continue;
+            $a = kussResourceAttributes($message);
+            $timeline[] = [
+                'created_at'=>(string)($a['created-at'] ?? ''),
+                'author'=>(string)($a['author-name'] ?? $a['author'] ?? ''),
+                'content'=>trim(strip_tags((string)($a['content'] ?? ''))),
+                'attachment_count'=>count(kussRelationIds($message, 'attachments')),
+            ];
+        }
+        apiJson(['ok'=>true,'job'=>$job,'messages'=>$timeline]);
+    }
+    $input = $action === 'document' ? $_POST : requestBody();
+    $id = kussIdentifier($input['id'] ?? null);
+    $operation = $action === 'document' ? 'document' : (string)($input['operation'] ?? '');
+    $lockName = 'kuss-write-'.substr(hash('sha256',$id),0,40);
+    $lock = $pdo->prepare('SELECT GET_LOCK(?, 0)');
+    $lock->execute([$lockName]);
+    if ((int)$lock->fetchColumn() !== 1) apiError(409,'Für diesen Auftrag läuft bereits eine KUSS-Übertragung.');
+    try {
+        $current = kussRequestJob($token, $id)['data'] ?? [];
+        $state = (string)(kussResourceAttributes($current)['state'] ?? '');
+        if ($state !== ($input['expected_state'] ?? null) || !kussCanAct($state, $operation)) {
+            throw new InvalidArgumentException('Der KUSS-Auftragsstatus hat sich geändert oder erlaubt diese Aktion nicht. Bitte den Auftrag neu laden.');
+        }
+        $transport = 'POST';
+        if ($operation === 'document') {
+            $attachment = kussUploadAttachment($token, $_FILES['attachment'] ?? []);
+            $path = '/documents';
+            $payload = ['data'=>['type'=>'documents','relationships'=>[
+                'job'=>['data'=>['type'=>'jobs','id'=>$id]],
+                'attachments'=>['data'=>[['type'=>'attachments','id'=>$attachment]]],
+            ]]];
+        } elseif ($operation === 'report') {
+            $attributes = kussReportAttributes($input);
+            $report = kussRequest($token,'GET','/jobs/'.rawurlencode($id).'/report')['data'] ?? [];
+            $reportId = kussIdentifier($report['id'] ?? null);
+            $path = '/report/'.rawurlencode($reportId);
+            $payload = ['data'=>['type'=>'reports','id'=>$reportId,'attributes'=>$attributes]];
+            $transport = 'PATCH';
+        } else {
+            [$path, $payload] = kussJobAction($id, $input);
+        }
+        $receipt = kussRequest($token, $transport, $path, [], $payload, [200,201]);
+        $receiptId = (string)($receipt['data']['id'] ?? '');
+        if ($receiptId === '') throw new RuntimeException('KUSS hat keine eindeutige Bestätigung geliefert. Bitte den Auftrag vor einem erneuten Versuch in KUSS prüfen.', 502);
+    } finally {
+        $unlock = $pdo->prepare('SELECT RELEASE_LOCK(?)');
+        $unlock->execute([$lockName]);
+    }
+    apiJson(['ok'=>true,'receipt_id'=>$receiptId]);
 } catch (InvalidArgumentException $e) { apiError(422, $e->getMessage());
 } catch (RuntimeException $e) { apiError($e->getCode() === 502 ? 502 : 503, $e->getMessage());
 } catch (Throwable $e) { apiError(503, 'Die KUSS-Verbindung ist derzeit nicht verfügbar.'); }

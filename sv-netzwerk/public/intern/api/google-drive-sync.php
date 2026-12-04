@@ -324,7 +324,12 @@ case'kuss_import':
     if(($_SERVER['REQUEST_METHOD']??'')!=='POST')apiError(405,'POST erforderlich.');
     if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!=='https://www.sv-netzwerk.eu')apiError(403,'Ungültiger Ursprung.');
     $conn=kussConnection(db(),(int)$portalUser['id']); if($conn===null)apiError(409,'Für deine Anmeldung ist noch keine KUSS-API-Verbindung eingerichtet.');
-    try{$token=kussDecrypt((string)$conn['token_ciphertext'],env('APP_SECRET'),(int)$portalUser['id']);$body=requestBody();$summary=kussImportJobs($user,$token,(int)($body['pages']??2));apiJson(['ok'=>true,'summary'=>$summary]);}
+    try{$token=kussDecrypt((string)$conn['token_ciphertext'],env('APP_SECRET'),(int)$portalUser['id']);$body=requestBody();$jobId=isset($body['job_id'])?kussIdentifier($body['job_id']):null;
+        if($jobId!==null){
+            if(!hash_equals((string)($_SESSION['kuss_csrf']??''),(string)($_SERVER['HTTP_X_KUSS_CSRF']??''))||empty($_SESSION['kuss_csrf']))apiError(403,'Sitzungsprüfung fehlgeschlagen.');
+            $summary=ionosWithImportLock('kuss-import:'.$jobId,fn()=>kussImportJobs($user,$token,1,$jobId));
+        }else $summary=kussImportJobs($user,$token,(int)($body['pages']??2));
+        apiJson(['ok'=>true,'summary'=>$summary]);}
     catch(InvalidArgumentException|RuntimeException $e){apiError($e->getCode()===502?502:409,$e->getMessage());}
     catch(Throwable $e){error_log('[kuss-import] '.$e->getMessage());apiError(503,'KUSS-Aufträge konnten nicht importiert werden.');}
 case'merge_claimsforce_notes':

@@ -27,15 +27,18 @@ function kussImportMessageBytes(array $message): string {
     return '<!doctype html><meta charset="utf-8"><title>KUSS-Nachricht</title><h1>KUSS-Nachricht</h1><p><strong>Von:</strong> '.htmlspecialchars($author, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'<br><strong>Datum:</strong> '.htmlspecialchars($created, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</p><hr>'.$safeContent;
 }
 function kussImportAttachmentIds(array $message, array $detail, array $caseFile = []): array { return array_values(array_unique(array_merge(kussRelationIds($message, 'attachments'), kussRelationIds($detail, 'attachments'), kussRelationIds($detail, 'documents'), kussRelationIds($caseFile, 'attachments'), kussRelationIds($caseFile, 'documents')))); }
-function kussImportJobs(array $user, string $token, int $maxPages = 2): array {
+function kussImportJobs(array $user, string $token, int $maxPages = 2, ?string $onlyId = null): array {
     $maxPages = min(20, max(1, $maxPages)); $summary = ['jobs_seen'=>0, 'cases_created'=>0, 'cases_updated'=>0, 'messages_imported'=>0, 'attachments_imported'=>0, 'duplicates'=>0, 'skipped'=>[], 'errors'=>[]];
     for ($page = 1; $page <= $maxPages; $page++) {
-        $listing = kussRequestJobs($token, kussJobsQuery(['page' => $page]));
+        $listing = $onlyId === null
+            ? kussRequestJobs($token, kussJobsQuery(['page' => $page]))
+            : ['data'=>[kussRequestJob($token, $onlyId)['data'] ?? []]];
         $jobs = is_array($listing['data'] ?? null) ? $listing['data'] : []; if (!$jobs) break;
         foreach ($jobs as $job) {
             if (!is_array($job)) continue; $summary['jobs_seen']++; $jobId = kussResourceId($job); if ($jobId === '') continue;
             try {
-                $detail = kussRequestJob($token, $jobId); $resource = is_array($detail['data'] ?? null) ? $detail['data'] : $detail; $meta = kussImportJobMeta($job, $resource);
+                $detail = $onlyId === null ? kussRequestJob($token, $jobId) : ['data'=>$job];
+                $resource = is_array($detail['data'] ?? null) ? $detail['data'] : $detail; $meta = kussImportJobMeta($job, $resource);
                 if ($meta['schaden_nr'] === '') { $summary['skipped'][] = ['job_id'=>$jobId, 'reason'=>'Keine Schadennummer']; continue; }
                 $result = caseIdentitySave($user, ['case' => $meta]); $folderId = (string)$result['folder_id'];
                 if (!empty($result['reused'])) $summary['cases_updated']++; else $summary['cases_created']++;
@@ -43,25 +46,35 @@ function kussImportJobs(array $user, string $token, int $maxPages = 2): array {
                 $messages = kussRequestJobMessages($token, $jobId); $messageData = is_array($messages['data'] ?? null) ? $messages['data'] : [];
                 $caseFileResponse = kussRequestJobCaseFile($token, $jobId); $caseFileData = is_array($caseFileResponse['data'] ?? null) ? $caseFileResponse['data'] : [];
                 if (isset($caseFileData['id'])) $caseFileData = [$caseFileData];
+                $attachmentIds = kussImportAttachmentIds([], $resource, $caseFileData);
                 foreach ($messageData as $message) {
                     if (!is_array($message)) continue; $messageId = kussResourceId($message); if ($messageId === '') continue; $key = 'message:' . $messageId;
+                    $attachmentIds = array_merge($attachmentIds, kussRelationIds($message, 'attachments'));
                     if (in_array($key, $known, true)) { $summary['duplicates']++; continue; }
                     $name = 'KUSS_'.$jobId.'_Nachricht_'.$messageId.'.html'; gdUploadCaseFile($folderId, $name, 'text/html', kussImportMessageBytes($message), 0); $known[] = $key; $summary['messages_imported']++;
-                    foreach (kussImportAttachmentIds($message, $resource, $caseFileResponse) as $attachmentId) {
-                        $aKey = 'attachment:' . $attachmentId; if (in_array($aKey, $known, true)) { $summary['duplicates']++; continue; }
-                        $attachment = kussRequestAttachment($token, $attachmentId); $aa = kussResourceAttributes((array)($attachment['data'] ?? $attachment)); $filename = basename((string)($aa['filename'] ?? $aa['name'] ?? ($attachmentId.'.bin'))); $download = kussDownload($token, '/attachments/'.$attachmentId.'/download');
-                        gdUploadCaseFile($folderId, 'KUSS_'.$jobId.'_Anhang_'.$attachmentId.'_'.$filename, (string)($aa['mime-type'] ?? $aa['mime_type'] ?? $download['mime']), $download['bytes'], 0); $known[] = $aKey; $summary['attachments_imported']++;
-                    }
                 }
                 foreach ($caseFileData as $document) {
                     if (!is_array($document)) continue;
-                    foreach (kussImportAttachmentIds($document, $resource, $document) as $attachmentId) {
-                        $aKey = 'attachment:' . $attachmentId; if (in_array($aKey, $known, true)) { $summary['duplicates']++; continue; }
-                        $attachment = kussRequestAttachment($token, $attachmentId); $aa = kussResourceAttributes((array)($attachment['data'] ?? $attachment)); $filename = basename((string)($aa['filename'] ?? $aa['name'] ?? ($attachmentId.'.bin'))); $download = kussDownload($token, '/attachments/'.$attachmentId.'/download');
-                        gdUploadCaseFile($folderId, 'KUSS_'.$jobId.'_Dokument_'.$attachmentId.'_'.$filename, (string)($aa['mime-type'] ?? $aa['mime_type'] ?? $download['mime']), $download['bytes'], 0); $known[] = $aKey; $summary['attachments_imported']++;
-                    }
+                    $attachmentIds = array_merge($attachmentIds, kussImportAttachmentIds([], [], $document));
+                    if (in_array($document['type'] ?? '', ['attachments','attachment'], true)) $attachmentIds[] = kussResourceId($document);
                 }
-                $caseMeta['kuss_imported_ids'] = array_slice(array_values(array_unique($known)), -5000); $caseMeta['kuss_last_synced_at'] = gmdate('c'); gdUploadJson($folderId, CASE_META_NAME, $caseMeta);
+                foreach (array_unique(array_filter($attachmentIds)) as $attachmentId) {
+                    $aKey = 'attachment:'.$attachmentId;
+                    if (in_array($aKey, $known, true)) { $summary['duplicates']++; continue; }
+                    $attachment = kussRequestAttachment($token, $attachmentId);
+                    $aa = kussResourceAttributes((array)($attachment['data'] ?? $attachment));
+                    $filename = basename(str_replace('\\','/', (string)($aa['filename'] ?? $aa['name'] ?? ($attachmentId.'.bin'))));
+                    $download = kussDownload($token, '/attachments/'.rawurlencode($attachmentId).'/download');
+                    gdUploadCaseFile($folderId, 'KUSS_'.$jobId.'_Anhang_'.$attachmentId.'_'.$filename, (string)($aa['mime-type'] ?? $aa['mime_type'] ?? $download['mime']), $download['bytes'], 0);
+                    $known[] = $aKey;
+                    $summary['attachments_imported']++;
+                }
+                $caseMeta = gdCaseMeta($folderId);
+                $caseMeta['kuss_imported_ids'] = array_slice(array_values(array_unique($known)), -5000);
+                $caseMeta['kuss_last_synced_at'] = gmdate('c');
+                $caseMeta['kuss_state'] = $meta['kuss_state'];
+                gdUploadJson($folderId, CASE_META_NAME, $caseMeta);
+                if ($onlyId !== null) $summary['folder_id'] = $folderId;
             } catch (Throwable $e) { $summary['errors'][] = ['job_id'=>$jobId, 'error'=>'Import fehlgeschlagen']; error_log('[kuss-import] '.$jobId.': '.$e->getMessage()); }
         }
         $last = (int)(($listing['meta']['page']['last-page'] ?? $page)); if ($page >= $last) break;

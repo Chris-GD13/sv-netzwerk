@@ -1,0 +1,78 @@
+---
+import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
+---
+<Portal2Layout title="R+V-Aufträge · KUSS" description="Direkte R+V-Aufträge im Prüfportal bearbeiten." currentPath="/intern/portal2/kuss/">
+  <section class="p2-hero">
+    <div><h1>R+V-Aufträge</h1><p>KUSS-Aufträge lesen, in die Fallakte übernehmen und an R+V zurückmelden.</p></div>
+    <a class="p2-action p2-action--secondary" href="https://portal.kussgmbh.de/contractor/jobs" target="_blank" rel="noopener noreferrer">KUSS-Portal öffnen</a>
+  </section>
+
+  <section class="p2-panel">
+    <details id="kuss-settings">
+      <summary>KUSS-Verbindung</summary>
+      <p id="kuss-connection" role="status">Verbindung wird geprüft …</p>
+      <form class="p2-form-grid" id="kuss-connect">
+        <div class="p2-field p2-field--full"><label for="kuss-token">API-Token des R+V-Dienstleisterkontos</label><input id="kuss-token" type="password" maxlength="12000" autocomplete="off" required /></div>
+        <div class="p2-actions"><button class="p2-action" type="submit">Verbindung speichern</button></div>
+      </form>
+    </details>
+  </section>
+
+  <section class="p2-panel">
+    <h2>Auftragseingang</h2>
+    <form class="p2-form-grid" id="kuss-search">
+      <div class="p2-field"><label for="kuss-query">Schadennummer, Aktenzeichen oder Betreff</label><input id="kuss-query" type="search" maxlength="120" /></div>
+      <div class="p2-field"><label for="kuss-filter">Status</label><select id="kuss-filter">
+        <option value="">Alle</option><option value="commissioned">Beauftragt</option><option value="accepted">In Bearbeitung</option>
+        <option value="closed">Abgeschlossen</option><option value="rejected">Abgelehnt</option><option value="canceled">Storniert</option>
+      </select></div>
+      <div class="p2-actions"><button type="submit" class="p2-action">Aufträge laden</button></div>
+    </form>
+    <p id="kuss-status" role="status"></p>
+    <div class="p2-table-wrap"><table class="p2-table"><thead><tr><th>Auftrag</th><th>Status</th><th>Frist</th><th>Geändert</th></tr></thead><tbody id="kuss-list"></tbody></table></div>
+    <div class="p2-actions" style="margin-top:12px">
+      <button class="p2-action p2-action--secondary" type="button" id="kuss-prev" disabled>Vorige Seite</button>
+      <button class="p2-action p2-action--secondary" type="button" id="kuss-next" disabled>Nächste Seite</button>
+    </div>
+  </section>
+
+  <section class="p2-panel" id="kuss-detail" hidden>
+    <h2 id="kuss-detail-title" tabindex="-1">Auftrag</h2>
+    <p id="kuss-detail-meta"></p>
+    <p id="kuss-assignment" style="white-space:pre-wrap"></p>
+    <div class="p2-actions">
+      <button class="p2-action" type="button" id="kuss-import">In die Fallakte übernehmen</button>
+      <a class="p2-action p2-action--secondary" id="kuss-case" hidden>Einheitliche Fallmaske öffnen</a>
+    </div>
+    <p id="kuss-import-status" role="status"></p>
+    <h3>Nachrichten</h3>
+    <ul id="kuss-messages"></ul>
+    <h3>Rückmeldung an R+V</h3>
+    <form class="p2-form-grid" id="kuss-action">
+      <div class="p2-field"><label for="kuss-operation">Vorgang</label><select id="kuss-operation" name="operation" required></select></div>
+      <div class="p2-field" data-kuss-fields="accept" hidden><label for="kuss-reference">Eigenes Aktenzeichen (optional)</label><input id="kuss-reference" name="reference" maxlength="160" /></div>
+      <div class="p2-field p2-field--full" data-kuss-fields="message" hidden><label for="kuss-message">Nachricht an R+V</label><textarea id="kuss-message" name="content" maxlength="16000" rows="5"></textarea></div>
+      <div class="p2-field" data-kuss-fields="appointment" hidden><label for="kuss-date">Ortstermin am</label><input id="kuss-date" type="date" name="date" /></div>
+      <div class="p2-field" data-kuss-fields="appointment" hidden><label for="kuss-time">Uhrzeit vor Ort</label><input id="kuss-time" type="time" name="time" /></div>
+      <div class="p2-field p2-field--full" data-kuss-fields="document" hidden><label for="kuss-document">Freigegebenes Dokument</label><input id="kuss-document" name="attachment" type="file" /></div>
+      <div class="p2-field" data-kuss-fields="report" hidden><label for="kuss-proposal">Regulierungsempfehlung</label><select id="kuss-proposal" name="proposal" data-required><option value="">Bitte auswählen</option><option value="known">Betrag steht fest</option><option value="unknown">Betrag noch offen</option><option value="rejected">Abgelehnt</option></select></div>
+      <div class="p2-field" data-kuss-fields="report" hidden><label for="kuss-proposal-price">Regulierungsempfehlung netto in €</label><input id="kuss-proposal-price" name="proposal-price" inputmode="decimal" /></div>
+      <div class="p2-field" data-kuss-fields="report" hidden><label for="kuss-claim">Schadenforderung netto in €</label><input id="kuss-claim" name="claim" inputmode="decimal" /></div>
+      <div class="p2-field" data-kuss-fields="report" hidden><label for="kuss-costs">SV-Kosten netto in €</label><input id="kuss-costs" name="costs" inputmode="decimal" /></div>
+      <div class="p2-field" data-kuss-fields="report" hidden><label for="kuss-zipcode">PLZ am Schadenort</label><input id="kuss-zipcode" name="zipcode" maxlength="12" /></div>
+      <div class="p2-actions"><button class="p2-action" type="submit">An R+V übermitteln</button></div>
+    </form>
+    <p id="kuss-action-status" role="status"></p>
+  </section>
+  <script>
+    import '../../../../lib/internal/kuss-workspace.js';
+  </script>
+  <style>
+    [hidden] { display: none !important; }
+    summary { cursor: pointer; font-weight: 700; }
+    #kuss-status, #kuss-import-status, #kuss-action-status { overflow-wrap: anywhere; }
+    #kuss-messages { padding-inline-start: 1.4rem; }
+    #kuss-messages li { margin-block: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    [data-error="true"] { color: #962e2e; }
+  </style>
+</Portal2Layout>

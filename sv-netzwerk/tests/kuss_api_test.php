@@ -25,4 +25,16 @@ $result = kussPublicJobs(['data' => [['id' => '7', 'type' => 'jobs', 'attributes
 check(count($result['jobs']) === 1 && $result['jobs'][0]['case'] === '26-123', 'Job mapping');
 check(!str_contains(json_encode($result), 'excluded'), 'Do not return unneeded upstream data');
 check($result['page'] === ['current' => 2, 'last' => 3, 'total' => 40], 'Pagination metadata');
+check(kussJobsQuery(['state'=>'commissioned']) === ['page[number]'=>1, 'filter[state]'=>'commissioned'], 'Documented status filter');
+rejects(fn() => kussIdentifier('7/close'), 'Job identifier must be one path segment');
+[$path,$payload] = kussJobAction('7',['operation'=>'accept','reference'=>'SV-17']);
+check($path === '/jobs/7/accept' && $payload['data']['attributes']->reference === 'SV-17', 'Acceptance retains internal reference');
+[$path,$payload] = kussJobAction('7',['operation'=>'appointment','date'=>'2026-12-04','time'=>'09:30']);
+check($path === '/appointments' && $payload['data']['relationships']['job']['data']['id'] === '7', 'Appointment is bound to the selected job');
+rejects(fn() => kussJobAction('7',['operation'=>'appointment','date'=>'2026-02-30','time'=>'09:30']), 'Invalid appointment date rejected');
+check(!kussCanAct('commissioned','close') && kussCanAct('accepted','close') && !kussCanAct('canceled','message'), 'Action availability follows the current KUSS state');
+check(kussReportAttributes(['proposal'=>'known','proposal-price'=>'1250,15','claim'=>'2000','costs'=>'99.9']) === [
+    'proposal'=>'known','claim'=>200000,'costs'=>9990,'proposal-price'=>125015,
+], 'Net totals sent as integer euro cents');
+rejects(fn() => kussReportAttributes(['proposal'=>'known']), 'Known proposal requires a net amount');
 echo "KUSS API tests passed\n";
