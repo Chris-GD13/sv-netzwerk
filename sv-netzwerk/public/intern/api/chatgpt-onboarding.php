@@ -6,44 +6,32 @@ commonHeaders();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') apiError(405, 'GET erforderlich.');
 $user = requireAuth();
-$email = mb_strtolower(trim((string)($user['email'] ?? '')), 'UTF-8');
-$name = mb_strtolower(trim((string)($user['full_name'] ?? '')), 'UTF-8');
-$isSusanne = $email === 'ws@sv-schuett.eu' || str_contains($name, 'susanne wächter') || str_contains($name, 'susanne waechter');
-$isPruefer = ($user['role'] ?? '') === 'pruefer';
-$defaultInstallUrl = 'https://chatgpt.com/codex/open-app?target=plugin&plugin_id=Plugin_636243ee5d9481919ece3f9a5af9adc3';
-$configuredInstallUrl = trim(env('SV_CHATGPT_PLUGIN_INSTALL_URL', ''));
-$installUrl = $configuredInstallUrl !== '' ? $configuredInstallUrl : $defaultInstallUrl;
-$launchUrl = trim(env('SV_CHATGPT_PLUGIN_LAUNCH_URL', '')) ?: $installUrl;
-
-if ($isSusanne || $isPruefer) {
-    apiJson([
-        'ok'=>true,
-        'required'=>false,
-        'shared_account'=>true,
-        'account_owner'=>'Christian Wächter',
-        'installed'=>true,
-        'connected'=>true,
-        'install_url'=>$installUrl,
-        'launch_url'=>$launchUrl,
-        'direct_install'=>true,
-    ]);
-}
-
+$defaultInstallUrl = 'https://chatgpt.com/plugins/plugin_asdk_app_6a8c33323de88191aedfd48d839d6e1c';
+$configuredUrl = static function (string $key, string $fallback): string {
+    $url = trim(env($key, ''));
+    if (!str_starts_with($url, 'https://chatgpt.com/') || str_contains($url, 'Plugin_636243ee5d9481919ece3f9a5af9adc3')) return $fallback;
+    return $url;
+};
+$installUrl = $configuredUrl('SV_CHATGPT_PLUGIN_INSTALL_URL', $defaultInstallUrl);
+$launchUrl = $configuredUrl('SV_CHATGPT_PLUGIN_LAUNCH_URL', $installUrl);
+$email = strtolower(trim((string)($user['email'] ?? '')));
+$required = ($user['role'] ?? '') !== 'pruefer'
+    || in_array($email, ['cw@sv-schuett.eu', 'cw@sv-netzwerk.eu', 'ks@sv-schuett.eu', 'ws@sv-schuett.eu', 'ms@sv-schuett.eu'], true);
 oauthSchema();
-$stmt = db()->prepare('SELECT COUNT(*) FROM oauth_refresh_tokens WHERE user_id=:user AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
-$stmt->execute([':user'=>(int)$user['id']]);
-$installed = (int)$stmt->fetchColumn() > 0;
-$stmt = db()->prepare('SELECT COUNT(*) FROM oauth_access_tokens WHERE user_id=:user AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
-$stmt->execute([':user'=>(int)$user['id']]);
+$stmt = db()->prepare('SELECT COUNT(*) FROM oauth_refresh_tokens WHERE user_id=:user AND client_id=:client AND resource_uri=:resource AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+$stmt->execute([
+    ':user'=>(int)$user['id'],
+    ':client'=>trim(env('SV_CHATGPT_PLUGIN_CLIENT_ID', '')) ?: SV_CHATGPT_WORKSPACE_CLIENT_ID,
+    ':resource'=>SV_MCP_RESOURCE,
+]);
 $connected = (int)$stmt->fetchColumn() > 0;
+header('Cache-Control: no-store');
 apiJson([
     'ok'=>true,
-    'required'=>true,
+    'required'=>$required,
     'shared_account'=>false,
-    'plugin_name'=>'SV-Netzwerk Schadenberichte',
-    'installed'=>$installed,
+    'plugin_name'=>'SV-Netzwerk Fallbearbeitung',
     'connected'=>$connected,
     'install_url'=>$installUrl,
     'launch_url'=>$launchUrl,
-    'direct_install'=>true,
 ]);

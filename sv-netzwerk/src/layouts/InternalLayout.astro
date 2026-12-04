@@ -219,15 +219,15 @@ const isActive = (href: string) => currentPath.startsWith(href);
         <h2 id="chatgpt-onboarding-title">Schadenberichte mit deinem ChatGPT schreiben</h2>
         <p id="chatgpt-onboarding-note">Melde dich mit deinem eigenen ChatGPT-/Work-Zugang an und bestätige einmal die Verbindung zum Prüfportal.</p>
         <ol class="chatgpt-onboarding__steps">
-          <li>Installiertes Plugin in ChatGPT Desktop öffnen.</li>
-          <li>Plugin einmal starten und mit den eigenen Portal-Zugangsdaten verbinden.</li>
+          <li>„SV-Netzwerk Fallbearbeitung“ im ChatGPT-Workspace öffnen.</li>
+          <li>In den Plugin-Einstellungen die persönliche Verbindung zum Prüfportal starten.</li>
           <li>Den Zugriff auf deine persönlichen Portal-Fälle bestätigen.</li>
         </ol>
         <p>Es wird nichts heruntergeladen. Fälle anderer Sachverständiger bleiben gesperrt.</p>
         <div class="chatgpt-onboarding__actions">
-          <button id="chatgpt-onboarding-open" type="button">Plugin jetzt installieren</button>
+          <button id="chatgpt-onboarding-open" type="button" disabled>Plugin in ChatGPT öffnen</button>
           <button id="chatgpt-onboarding-check" class="secondary" type="button">Verbindung prüfen</button>
-          <a class="secondary" href="/intern/google-drive-config.html">Google Drive konfigurieren und verbinden</a>
+          <a class="secondary" href="/intern/portal2/google-drive/">Google-Drive-Status</a>
           <button id="chatgpt-onboarding-later" class="later" type="button">Später</button>
         </div>
         <p id="chatgpt-onboarding-state" class="chatgpt-onboarding__state" role="status" aria-live="polite" hidden></p>
@@ -241,7 +241,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
     <script is:inline src="/intern/case-document-browser.js?v=20261020-casebinding" defer></script>
     <script is:inline src="/intern/bki-offline.js?v=20261008-2" defer></script>
     <script is:inline src="/intern/transient-calculation-status.js?v=20261012-1" defer></script>
-    <script is:inline src="/intern/chatgpt-onboarding.js?v=20260831-1" defer></script>
+    <script is:inline src="/intern/chatgpt-onboarding.js?v=20261204-1" defer></script>
     <script is:inline>
       document.getElementById('intern-logout')?.addEventListener('click', async (event) => {
         const button = event.currentTarget;

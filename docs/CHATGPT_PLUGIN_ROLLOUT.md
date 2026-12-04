@@ -2,9 +2,7 @@
 
 ## Zielbild
 
-Jeder Sachverständige installiert einmal das Workspace-Plugin **SV-Netzwerk Schadenberichte** und meldet sich dabei mit seinem eigenen ChatGPT-/Work-Zugang sowie seinem persönlichen Prüfportal-Zugang an. Das Plugin kann ausschließlich die im Portal diesem Benutzer zugeordneten Schadenfälle lesen.
-
-Susanne Wächter ist ausgenommen. Für ihren Portalbenutzer wird kein Installationsdialog angezeigt; sie arbeitet weiterhin über den Zugang von Christian Wächter.
+Christian, Katja, Susanne und Marc verbinden das Workspace-Plugin **SV-Netzwerk Fallbearbeitung** mit dem jeweils eigenen ChatGPT- und Prüfportal-Konto. Die Fallberechtigungen ergeben sich aus dem persönlichen Portalprofil.
 
 Es werden keine ZIP-Dateien, Programme oder ausführbaren Dateien an die Sachverständigen verteilt.
 
@@ -13,12 +11,12 @@ Es werden keine ZIP-Dateien, Programme oder ausführbaren Dateien an die Sachver
 1. Das Plugin wird im administrierten ChatGPT-Workspace veröffentlicht und für die vorgesehenen Mitglieder freigegeben.
 2. Die dabei entstehende direkte Installationsadresse wird auf dem Webserver als `SV_CHATGPT_PLUGIN_INSTALL_URL` gesetzt.
    Die Adresse zum anschließenden Öffnen des installierten Plugins kann zusätzlich als `SV_CHATGPT_PLUGIN_LAUNCH_URL` gesetzt werden.
-3. Beim ersten Portalbesuch öffnet der Sachverständige diese Adresse über **Plugin jetzt installieren**.
+3. Unter **Portal 2.0 → Verbindungen** öffnet die Schaltfläche **Plugin in ChatGPT öffnen** den Workspace-Eintrag. Dort startet die persönliche Autorisierung unter **Einstellungen**.
 4. Die OAuth-Freigabe verbindet ChatGPT mit dem persönlichen Portalbenutzer. Zugriffs- und Aktualisierungstoken werden nur gehasht gespeichert.
 5. Sobald die Verbindung erkannt wurde, erscheint der Einrichtungsdialog nicht mehr.
 6. Bei Berichtsausgaben öffnet das Portal den persönlichen ChatGPT-Zugang und legt den fallbezogenen Arbeitsauftrag in die Zwischenablage. Formulare und Kalkulationen verbleiben in der Portalverarbeitung.
 
-Ohne abweichend gesetzte Installationsadresse öffnet das Portal direkt das veröffentlichte Workspace-Plugin in der ChatGPT-Desktop-App. Eine manuelle Suche oder die Eingabe des Pluginnamens ist nicht erforderlich.
+Die Standardadresse verweist auf den Workspace-Eintrag **SV-Netzwerk Fallbearbeitung**. Bei einem Wechsel des Workspace-Plugins müssen auch `SV_CHATGPT_PLUGIN_CLIENT_ID` und der registrierte OAuth-Callback zum neuen Plugin passen.
 
 ## Berechtigungen und Datenschutz
 
@@ -35,5 +33,4 @@ Vor der allgemeinen Freigabe mit einem normalen Schaden und einem SV-GF-Schaden 
 - normaler Schaden: feste ClaimsForce-Reihenfolge und kopierfertiger Text;
 - SV-GF: unveränderte Engel-/Originalvorlage;
 - fremde Schaden-Nr.: kein Zugriff;
-- Susanne: kein Installationsdialog;
-- ein normaler SV: Dialog bis zur erfolgreichen persönlichen Verbindung.
+- Christian, Katja, Susanne und Marc: persönlicher Status nach der jeweiligen OAuth-Autorisierung.

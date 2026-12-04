@@ -7,7 +7,7 @@
   const note = document.getElementById('chatgpt-onboarding-note');
   if (!(dialog instanceof HTMLElement) || !(openButton instanceof HTMLButtonElement) || !(checkButton instanceof HTMLButtonElement)) return;
 
-  let installUrl = 'https://chatgpt.com/codex/open-app?target=plugin&plugin_id=Plugin_636243ee5d9481919ece3f9a5af9adc3';
+  let launchUrl = '';
   const setState = (text, error = false) => {
     if (!(state instanceof HTMLElement)) return;
     state.textContent = text;
@@ -18,23 +18,24 @@
     const response = await fetch('/intern/api/chatgpt-onboarding.php', { credentials: 'same-origin', cache: 'no-store' });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'Status konnte nicht geprüft werden.');
-    if (!data.required || data.installed) {
+    launchUrl = data.launch_url;
+    openButton.disabled = !launchUrl;
+    if (!data.required || data.connected) {
       dialog.hidden = true;
-      if (showSuccess) window.dispatchEvent(new CustomEvent('svnet:notice', { detail: 'ChatGPT ist mit deinem Portalzugang verbunden.' }));
+      if (showSuccess && data.connected) window.dispatchEvent(new CustomEvent('svnet:notice', { detail: 'ChatGPT ist mit deinem Portalzugang verbunden.' }));
       return data;
     }
-    installUrl = data.install_url;
-    openButton.textContent = 'Plugin in ChatGPT öffnen';
     if (note instanceof HTMLElement) {
-      note.textContent = 'Das Plugin ist installiert. Öffne es in ChatGPT Desktop, starte es einmal und bestätige dort die persönliche Verbindung zum Prüfportal.';
+      note.textContent = 'Öffne „SV-Netzwerk Fallbearbeitung“ im ChatGPT-Workspace SV-Netzwerk und verbinde das Plugin mit deinem persönlichen Portalzugang.';
     }
     if (sessionStorage.getItem('svnet-chatgpt-onboarding-later') !== '1') dialog.hidden = false;
     return data;
   };
 
   openButton.addEventListener('click', () => {
-    window.open(installUrl, '_blank', 'noopener,noreferrer');
-    setState('ChatGPT Desktop wurde geöffnet. Starte das Plugin einmal, bestätige den Zugriff auf deinen Portalzugang und klicke danach hier auf „Verbindung prüfen“.');
+    if (!launchUrl) return;
+    window.open(launchUrl, '_blank', 'noopener,noreferrer');
+    setState('Wähle in den Plugin-Einstellungen „Verbinden“ oder „Erneut verbinden“. Kehre danach hierher zurück und klicke auf „Verbindung prüfen“.');
     checkButton.focus();
   });
   checkButton.addEventListener('click', async () => {
@@ -42,7 +43,7 @@
     setState('Verbindung wird geprüft …');
     try {
       const data = await readStatus(true);
-      if (!data.installed) setState('Noch keine persönliche Portalverbindung erkannt. Öffne das Plugin in ChatGPT Desktop, starte es einmal und bestätige dort den Zugriff auf deinen Portalzugang.', true);
+      if (!data.connected) setState('Für dein Konto liegt noch keine gültige ChatGPT-Autorisierung vor.', true);
     } catch (error) {
       setState(error instanceof Error ? error.message : 'Verbindung konnte nicht geprüft werden.', true);
     } finally {

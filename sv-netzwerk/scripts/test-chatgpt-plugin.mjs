@@ -39,19 +39,20 @@ assert.match(svGf, /Engel-\/Originalvorlage/);
 
 const onboardingApi = await read('sv-netzwerk/public/intern/api/chatgpt-onboarding.php');
 assert.match(onboardingApi, /ws@sv-schuett\.eu/);
-assert.match(onboardingApi, /'shared_account'=>true/);
-assert.match(onboardingApi, /'account_owner'=>'Christian Wächter'/);
+assert.match(onboardingApi, /ks@sv-schuett\.eu/);
+assert.match(onboardingApi, /ms@sv-schuett\.eu/);
+assert.match(onboardingApi, /'shared_account'=>false/);
 assert.match(onboardingApi, /SV_CHATGPT_PLUGIN_INSTALL_URL/);
 assert.match(onboardingApi, /SV_CHATGPT_PLUGIN_LAUNCH_URL/);
-assert.match(onboardingApi, /open-app\?target=plugin&plugin_id=Plugin_636243ee5d9481919ece3f9a5af9adc3/);
-assert.match(onboardingApi, /'direct_install'=>true/);
+assert.match(onboardingApi, /plugins\/plugin_asdk_app_6a8c33323de88191aedfd48d839d6e1c/);
+assert.match(onboardingApi, /user_id=:user AND client_id=:client AND resource_uri=:resource/);
 
 const onboardingJs = await read('sv-netzwerk/public/intern/chatgpt-onboarding.js');
 assert.doesNotMatch(onboardingJs, /\.zip|\.exe/i);
 assert.match(onboardingJs, /Verbindung prüfen/);
-assert.match(onboardingJs, /open-app\?target=plugin&plugin_id=Plugin_636243ee5d9481919ece3f9a5af9adc3/);
-assert.match(onboardingJs, /Plugin in ChatGPT öffnen/);
-assert.match(onboardingJs, /Noch keine persönliche Portalverbindung erkannt/);
+assert.match(onboardingJs, /launchUrl = data\.launch_url/);
+assert.match(onboardingJs, /!data\.required \|\| data\.connected/);
+assert.doesNotMatch(onboardingJs, /Plugin_636243ee/);
 
 const oauth = await read('sv-netzwerk/public/intern/oauth/token.php');
 assert.match(oauth, /grant === 'refresh_token'/);
@@ -91,6 +92,7 @@ assert.match(mcpServer, /if \(!oauthBearerUserOrNull\('cases:read'\)\) oauthChal
 assert.match(mcpServer, /resource_metadata="https:\/\/www\.sv-netzwerk\.eu\/\.well-known\/oauth-protected-resource\/intern\/mcp\/"/);
 
 const oauthLib = await read('sv-netzwerk/public/intern/oauth/lib.php');
+assert.match(oauthLib, /SV_CHATGPT_WORKSPACE_CLIENT_ID => \['SV-Netzwerk Fallbearbeitung', 'https:\/\/chatgpt\.com\/connector\/oauth\/Et01rNC46B9w'\]/);
 assert.match(oauthLib, /REDIRECT_HTTP_AUTHORIZATION/, 'OAuth bearer fallback must support Apache CGI header forwarding');
 assert.match(oauthLib, /getallheaders/, 'OAuth bearer parsing must support standard PHP request headers');
 assert.match(oauthLib, /resource_metadata="https:\/\/www\.sv-netzwerk\.eu\/\.well-known\/oauth-protected-resource\/intern\/mcp\/"/);

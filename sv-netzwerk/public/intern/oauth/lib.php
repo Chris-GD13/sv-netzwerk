@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/api/config.php';
 const SV_OAUTH_ISSUER = 'https://www.sv-netzwerk.eu';
 const SV_MCP_RESOURCE = 'https://www.sv-netzwerk.eu/intern/mcp/';
 const SV_OAUTH_SCOPES = ['cases:read', 'cases:drafts.write', 'files:read', 'files:write'];
+const SV_CHATGPT_WORKSPACE_CLIENT_ID = 'svnet_ikS_TDi-IwISz2IOmLq4_zG6rbXrxEWd';
 
 function oauthSchema(): void
 {
@@ -90,17 +91,18 @@ function oauthClient(string $clientId): ?array
     $row = $stmt->fetch();
     if ($row) return $row;
 
-    // Langdock's previously issued public client must survive a portal database reset.
-    // Recreate only this exact, pre-approved callback-bound client when its row is missing.
-    $langdockClientId = 'svnet_xStlCKru8r26rHF7mr31AY6LhM8Q_4va';
-    $langdockRedirect = 'https://app.langdock.com/api/integrations/9cb5dacd-d747-4cde-9cbb-686197f732fc/callback';
-    if ($clientId === $langdockClientId) {
-        db()->prepare('INSERT IGNORE INTO oauth_clients(client_id,client_name,redirect_uris_json,created_at) VALUES(:id,:name,:uris,UTC_TIMESTAMP())')
-            ->execute([':id'=>$langdockClientId, ':name'=>'Langdock ClaimsForce', ':uris'=>json_encode([$langdockRedirect], JSON_UNESCAPED_SLASHES)]);
-        $stmt->execute([':id' => $clientId]);
-        $row = $stmt->fetch();
-    }
-    return $row ?: null;
+    // Restore only previously issued public clients with an exact registered callback.
+    $registration = match ($clientId) {
+        SV_CHATGPT_WORKSPACE_CLIENT_ID => ['SV-Netzwerk Fallbearbeitung', 'https://chatgpt.com/connector/oauth/Et01rNC46B9w'],
+        'svnet_xStlCKru8r26rHF7mr31AY6LhM8Q_4va' => ['Langdock ClaimsForce', 'https://app.langdock.com/api/integrations/9cb5dacd-d747-4cde-9cbb-686197f732fc/callback'],
+        default => null,
+    };
+    if ($registration === null) return null;
+    [$name, $redirect] = $registration;
+    db()->prepare('INSERT IGNORE INTO oauth_clients(client_id,client_name,redirect_uris_json,created_at) VALUES(:id,:name,:uris,UTC_TIMESTAMP())')
+        ->execute([':id'=>$clientId, ':name'=>$name, ':uris'=>json_encode([$redirect], JSON_UNESCAPED_SLASHES)]);
+    $stmt->execute([':id' => $clientId]);
+    return $stmt->fetch() ?: null;
 }
 
 function oauthRedirectAllowed(array $client, string $uri): bool

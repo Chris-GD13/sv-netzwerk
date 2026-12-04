@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/services/RuleDriveRead.php';
 commonHeaders();
+header('Cache-Control: no-store');
 
 function gdOauthEnsureTable(): void {
     db()->exec("CREATE TABLE IF NOT EXISTS app_settings (
@@ -134,6 +136,7 @@ if($action==='callback'){
     if($state==='') apiError(400,'OAuth-Status fehlt.');
     $stateData=gdOauthValidateState($state);
     $user=gdOauthUserById((int)$stateData['uid']);
+    if (($user['role'] ?? '') !== 'administrator') apiError(403, 'Nur Administratoren dürfen die gemeinsame Drive-Verbindung autorisieren.');
 
     if(isset($_GET['error'])){
         header('Location: /intern/versicherungsfaelle/?google_drive=denied',true,302);exit;
@@ -163,11 +166,24 @@ $user = requireAuth();
 switch($action){
     case 'status':
         try {
-            $clientId=gdOauthClientId();$secret=gdOauthClientSecret();$refresh=gdOauthRefreshToken();
+            $oauthConfigured = gdOauthClientId() !== '' && gdOauthClientSecret() !== '';
+            $serviceAccount = gdOauthServiceAccountConfigured();
+            $authorized = ($oauthConfigured && gdOauthRefreshToken() !== '') || $serviceAccount;
+            $reachable = null;
+            if ($authorized && ($_GET['verify'] ?? '') === '1') {
+                try {
+                    $probe = svRuleHttp('GET', 'https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files%28id%29');
+                    $reachable = $probe['status'] === 200;
+                } catch (Throwable) {
+                    $reachable = false;
+                }
+            }
             apiJson([
                 'ok'=>true,
-                'client_configured'=>($clientId!=='' && $secret!=='') || gdOauthServiceAccountConfigured(),
-                'connected'=>$refresh!=='' || gdOauthServiceAccountConfigured(),
+                'client_configured'=>$oauthConfigured || $serviceAccount,
+                'oauth_configured'=>$oauthConfigured,
+                'connected'=>$authorized && $reachable !== false,
+                'reachable'=>$reachable,
                 'redirect_uri'=>gdOauthRedirectUri(),
                 'can_configure'=>(($user['role']??'')==='administrator'),
             ]);
@@ -187,6 +203,7 @@ switch($action){
         apiJson(['ok'=>true,'saved'=>true,'redirect_uri'=>gdOauthRedirectUri()]);
 
     case 'start':
+        if (($user['role'] ?? '') !== 'administrator') apiError(403, 'Nur Administratoren dürfen die gemeinsame Drive-Verbindung autorisieren.');
         try {
             $clientId=gdOauthClientId();$secret=gdOauthClientSecret();
             if($clientId==='' || $secret==='') {
@@ -214,6 +231,7 @@ switch($action){
         }
 
     case 'disconnect':
+        if (($user['role'] ?? '') !== 'administrator') apiError(403, 'Nur Administratoren dürfen die gemeinsame Drive-Verbindung trennen.');
         if($_SERVER['REQUEST_METHOD']!=='POST') apiError(405,'POST erforderlich.');
         gdSettingDelete('google_drive_refresh_token');
         gdSettingDelete('google_drive_connected_at');
