@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__.'/review-correspondence.php';
 require_once __DIR__.'/svnet-branding.php';
 
-const STANDALONE_MAIL_FROM = 'info@sv-netzwerk.eu';
+const PORTAL2_MAIL_FROM = 'info@sv-netzwerk.eu';
 const STANDALONE_MAIL_MAX_ATTACHMENTS = 70_000_000;
 
 function standaloneMailPassword(): ?string
@@ -31,7 +31,7 @@ function standaloneMailText(string $text): string
 
 function standaloneMailCommand(): array
 {
-    return ['/usr/bin/msmtp', '--from='.STANDALONE_MAIL_FROM, '--set-from-header=off',
+    return ['/usr/bin/msmtp', '--from='.PORTAL2_MAIL_FROM, '--set-from-header=off',
         '--set-to-header=off', '--tls=on', '--tls-certcheck=on', '--timeout=60'];
 }
 
@@ -39,7 +39,7 @@ function standaloneMailConfigured(): bool
 {
     if (standaloneMailPassword() !== null) return true;
     if (!is_executable('/usr/bin/msmtp') || !function_exists('proc_open')) return false;
-    $command = [...standaloneMailCommand(), '--pretend', '--', STANDALONE_MAIL_FROM];
+    $command = [...standaloneMailCommand(), '--pretend', '--', PORTAL2_MAIL_FROM];
     $process = @proc_open($command, [0=>['file','/dev/null','r'], 1=>['pipe','w'], 2=>['file','/dev/null','w']], $pipes);
     if (!is_resource($process)) return false;
     $configuration = stream_get_contents($pipes[1]);
@@ -77,17 +77,20 @@ function standaloneMailWrite($stream, string $value): void
     if (fwrite($stream, $value) !== strlen($value)) throw new RuntimeException('Die Versanddatei konnte nicht vollständig erstellt werden.');
 }
 
-function standaloneMailMime($stream, string $subject, string $html, array $to, array $cc, array $attachments): void
+function portal2MailMime($stream, string $subject, string $html, array $to, array $cc, array $attachments, ?string $dispatchKey = null): void
 {
-    $mixed = 'sv-mixed-'.bin2hex(random_bytes(16));
-    $related = 'sv-related-'.bin2hex(random_bytes(16));
+    if (strpbrk($subject, "\r\n") !== false) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
+    $boundary = $dispatchKey === null ? bin2hex(random_bytes(16)) : hash('sha256', $dispatchKey);
+    $mixed = 'sv-mixed-'.$boundary;
+    $related = 'sv-related-'.$boundary;
+    $messageId = $dispatchKey === null ? '' : 'Message-ID: <'.$boundary."@sv-netzwerk.eu>\r\n";
     $logo = svnetBrandLogo();
     $encoded = static fn(string $name): string => chunk_split(base64_encode($name), 76, "\r\n");
     $toHeader = $to ? implode(",\r\n ", $to) : 'undisclosed-recipients:;';
     $ccHeader = $cc ? "Cc: ".implode(",\r\n ", $cc)."\r\n" : '';
     $subject = iconv_mime_encode('Subject', $subject, ['input-charset'=>'UTF-8', 'output-charset'=>'UTF-8', 'scheme'=>'B', 'line-break-chars'=>"\r\n"]);
     if ($subject === false) throw new RuntimeException('Der Betreff konnte nicht kodiert werden.');
-    standaloneMailWrite($stream, "From: SV-Netzwerk <".STANDALONE_MAIL_FROM.">\r\nTo: $toHeader\r\n".$ccHeader.$subject."\r\n"
+    standaloneMailWrite($stream, "From: SV-Netzwerk <".PORTAL2_MAIL_FROM.">\r\nTo: $toHeader\r\n".$ccHeader.$subject."\r\n".$messageId
         ."MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixed\"\r\n\r\n"
         ."--$mixed\r\nContent-Type: multipart/related; boundary=\"$related\"\r\n\r\n"
         ."--$related\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
@@ -95,11 +98,19 @@ function standaloneMailMime($stream, string $subject, string $html, array $to, a
         ."--$related\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\n"
         ."Content-Disposition: inline; filename=\"".$logo['name']."\"\r\nContent-ID: <".$logo['content_id'].">\r\n\r\n"
         .$encoded($logo['bytes'])."--$related--\r\n");
+    $total = 0;
     foreach ($attachments as $attachment) {
         $name = $attachment['name'] ?: 'Anhang';
         $fallback = preg_replace('/[^A-Za-z0-9._ -]/', '_', $name);
-        standaloneMailWrite($stream, "--$mixed\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: base64\r\n"
+        $type = isset($attachment['bytes']) ? 'application/pdf' : 'application/octet-stream';
+        standaloneMailWrite($stream, "--$mixed\r\nContent-Type: $type\r\nContent-Transfer-Encoding: base64\r\n"
             ."Content-Disposition: attachment; filename=\"$fallback\";\r\n filename*=UTF-8''".rawurlencode($name)."\r\n\r\n");
+        if (isset($attachment['bytes'])) {
+            $total += strlen($attachment['bytes']);
+            if ($total > STANDALONE_MAIL_MAX_ATTACHMENTS) throw new RuntimeException('Die Anhänge dürfen für den IONOS-Versand zusammen höchstens 70 MB groß sein.');
+            standaloneMailWrite($stream, $encoded($attachment['bytes']));
+            continue;
+        }
         $file = fopen($attachment['path'], 'rb');
         if ($file === false) throw new RuntimeException('Ein Anhang konnte nicht gelesen werden.');
         try {
@@ -118,41 +129,45 @@ function standaloneMailMime($stream, string $subject, string $html, array $to, a
 
 function standaloneMailSend(string $subject, string $html, array $to, array $cc, array $bcc): void
 {
-    $password = standaloneMailPassword();
-    if ($password === null && !standaloneMailConfigured()) throw new RuntimeException('Der IONOS-Versand für '.STANDALONE_MAIL_FROM.' ist am Portalserver noch nicht eingerichtet.');
     $attachments = standaloneMailUploads($_FILES);
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Versanddatei konnte nicht vorbereitet werden.');
     try {
-        standaloneMailMime($stream, $subject, $html, $to, $cc, $attachments);
-        if (!rewind($stream)) throw new RuntimeException('Versanddatei konnte nicht gelesen werden.');
+        portal2MailMime($stream, $subject, $html, $to, $cc, $attachments);
         // Bcc addresses exist only in the SMTP envelope.
-        $recipients = array_values(array_unique([...$to, ...$cc, ...$bcc]));
-        if ($password !== null) {
-            $smtp = curl_init('smtps://smtp.ionos.de:465');
-            curl_setopt_array($smtp, [
-                CURLOPT_USERNAME=>STANDALONE_MAIL_FROM,
-                CURLOPT_PASSWORD=>$password,
-                CURLOPT_USE_SSL=>CURLUSESSL_ALL,
-                CURLOPT_MAIL_FROM=>'<'.STANDALONE_MAIL_FROM.'>',
-                CURLOPT_MAIL_RCPT=>array_map(static fn(string $address): string => '<'.$address.'>', $recipients),
-                CURLOPT_UPLOAD=>true,
-                CURLOPT_INFILE=>$stream,
-                CURLOPT_INFILESIZE=>fstat($stream)['size'],
-                CURLOPT_RETURNTRANSFER=>true,
-                CURLOPT_CONNECTTIMEOUT=>15,
-                CURLOPT_TIMEOUT=>120,
-            ]);
-            $accepted = curl_exec($smtp) !== false;
-        } else {
-            $command = [...standaloneMailCommand(), '--', ...$recipients];
-            $process = @proc_open($command, [0=>$stream, 1=>['file','/dev/null','w'], 2=>['file','/dev/null','w']], $pipes);
-            $accepted = is_resource($process) && proc_close($process) === 0;
-        }
-        if (!$accepted) {
-            throw new RuntimeException('IONOS hat den Versand nicht bestätigt. Bitte prüfen Sie den Versandstatus, bevor Sie erneut senden.');
-        }
+        portal2MailTransmit($stream, array_values(array_unique([...$to, ...$cc, ...$bcc])));
     } finally {
         fclose($stream);
+    }
+}
+
+function portal2MailTransmit($stream, array $recipients): void
+{
+    $password = standaloneMailPassword();
+    if ($password === null && !standaloneMailConfigured()) throw new RuntimeException('Der IONOS-Versand für '.PORTAL2_MAIL_FROM.' ist am Portalserver noch nicht eingerichtet.');
+    if (!rewind($stream)) throw new RuntimeException('Versanddatei konnte nicht gelesen werden.');
+    if ($password !== null) {
+        $smtp = curl_init('smtps://smtp.ionos.de:465');
+        curl_setopt_array($smtp, [
+            CURLOPT_USERNAME=>PORTAL2_MAIL_FROM,
+            CURLOPT_PASSWORD=>$password,
+            CURLOPT_USE_SSL=>CURLUSESSL_ALL,
+            CURLOPT_MAIL_FROM=>'<'.PORTAL2_MAIL_FROM.'>',
+            CURLOPT_MAIL_RCPT=>array_map(static fn(string $address): string => '<'.$address.'>', $recipients),
+            CURLOPT_UPLOAD=>true,
+            CURLOPT_INFILE=>$stream,
+            CURLOPT_INFILESIZE=>fstat($stream)['size'],
+            CURLOPT_RETURNTRANSFER=>true,
+            CURLOPT_CONNECTTIMEOUT=>15,
+            CURLOPT_TIMEOUT=>120,
+        ]);
+        $accepted = curl_exec($smtp) !== false;
+    } else {
+        $command = [...standaloneMailCommand(), '--', ...$recipients];
+        $process = @proc_open($command, [0=>$stream, 1=>['file','/dev/null','w'], 2=>['file','/dev/null','w']], $pipes);
+        $accepted = is_resource($process) && proc_close($process) === 0;
+    }
+    if (!$accepted) {
+        throw new RuntimeException('IONOS hat den Versand nicht bestätigt. Bitte prüfen Sie den Versandstatus, bevor Sie erneut senden.');
     }
 }

@@ -22,6 +22,17 @@
 - Portal-Zielpfad `/var/www/sv-netzwerk` auf `217.160.143.102`; der Workflow nutzt nur die Secrets `PORTAL_SFTP_*` und `PORTAL_SSH_KEY`. `PORTAL_SFTP_REMOTE_DIR` kommt nur aus dem Secret und wird per Probedatei gegen die
   Domain verifiziert (siehe `DEPLOYMENT.md`); keine Fallback-Pfade einbauen.
 
+## E-Mail-Versand in Portal 2.0
+
+- Für alle bestehenden und künftigen Versandfunktionen von Portal 2.0 gilt das
+  IONOS-Postfach `info@sv-netzwerk.eu` als verbindlicher Absender. Die Adresse
+  gilt für die SMTP-Anmeldung, den SMTP-Absender und den sichtbaren From-Header.
+- Versandfunktionen unter `/intern/portal2/` verwenden den gemeinsamen
+  Transport `portal2MailTransmit()` aus `public/intern/api/standalone-mail-core.php`.
+  Bei einem Konfigurations- oder Versandfehler wird der Fehler angezeigt und der
+  Versand abgebrochen. Persönliche Postfächer und Outlook dienen nicht als Fallback.
+  Zugangsdaten bleiben in der geschützten Laufzeitkonfiguration.
+
 ## Allgemein
 
 Vor jeder Veröffentlichung `DEPLOYMENT.md` und die Workflows

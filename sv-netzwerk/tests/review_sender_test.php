@@ -36,7 +36,7 @@ $file = tmpfile();
 $mime = tmpfile();
 $bytes = str_repeat("Beleg\x00\xff", 12000);
 fwrite($file, $bytes);
-standaloneMailMime($mime, 'Freigabe KVA', '<strong>Freigegeben</strong>', ['first@example.invalid'], [], [
+portal2MailMime($mime, 'Freigabe KVA', '<strong>Freigegeben</strong>', ['first@example.invalid'], [], [
     ['name'=>'Angebot über 1.000 €.pdf', 'path'=>stream_get_meta_data($file)['uri']],
 ]);
 rewind($mime);
@@ -50,3 +50,17 @@ if (!str_starts_with($message, "From: SV-Netzwerk <info@sv-netzwerk.eu>\r\nTo: f
 fclose($mime);
 fclose($file);
 echo "E-Mail ohne Fall verwendet den IONOS-Absender, eine Signatur und unveränderte Anhänge.\n";
+
+$mime = tmpfile();
+$pdf = "%PDF-1.6\n\xff\x00";
+portal2MailMime($mime, 'Angebot', 'Angebotstext', ['first@example.invalid', 'second@example.invalid'], [], [
+    ['name'=>'Angebot.pdf', 'bytes'=>$pdf],
+], '92cf585d-28ed-429f-806c-87d2adc93cdc');
+$offer = stream_get_contents($mime, -1, 0);
+fclose($mime);
+if (!str_starts_with($offer, "From: SV-Netzwerk <info@sv-netzwerk.eu>\r\nTo: first@example.invalid,\r\n second@example.invalid\r\n")
+    || !str_contains($offer, 'Message-ID: <'.hash('sha256','92cf585d-28ed-429f-806c-87d2adc93cdc').'@sv-netzwerk.eu>')
+    || !str_contains($offer, 'Content-Type: application/pdf')
+    || !str_contains($offer, base64_encode($pdf))) {
+    throw new RuntimeException('Angebote müssen den Portal-2.0-Absender und die Original-PDFs verwenden.');
+}

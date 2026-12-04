@@ -432,6 +432,16 @@ jobs:
           test "$status" = "200"
           grep -Fq 'Tagescockpit' "$page"
           echo "/intern/tagescockpit/: HTTP $status, Dashboard geladen"
+          curl --max-time 20 --silent --show-error --fail -b "$jar" 'https://www.sv-netzwerk.eu/intern/api/outlook-case-mail.php?action=status&standalone=1' -o "$page"
+          jq -e '.ok and .configured and .sender == "info@sv-netzwerk.eu"' "$page" > /dev/null
+          curl --max-time 20 --silent --show-error --fail -b "$jar" 'https://www.sv-netzwerk.eu/intern/api/private-business.php?action=access' -o "$page"
+          if jq -e '.ok and .can_create' "$page" > /dev/null; then
+            curl --max-time 20 --silent --show-error --fail -b "$jar" 'https://www.sv-netzwerk.eu/intern/api/private-business.php?action=status&surface=portal2' -o "$page"
+            jq -e '.ok and .sender == "info@sv-netzwerk.eu"' "$page" > /dev/null
+            echo "Portal 2.0: IONOS-Konfiguration und Absender für beide Mailfunktionen geprüft."
+          else
+            echo "Portal 2.0: IONOS-Konfiguration geprüft. Angebotsstatus erfordert ein freigegebenes Konto."
+          fi
           status="$(curl --max-time 20 --silent --show-error -b "$jar" -o "$page" -w '%{http_code}' 'https://www.sv-netzwerk.eu/intern/api/case-rules-import.php?action=access')"
           test "$status" = "200"
           visible="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!d.ok || typeof d.visible!=='boolean') process.exit(1); console.log(d.visible);" "$page")"
