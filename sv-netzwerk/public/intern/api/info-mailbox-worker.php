@@ -315,7 +315,7 @@ def main():
     except ValueError as exc:
         return {'error': str(exc)}
     except (imaplib.IMAP4.error, OSError):
-        return {'error': 'Das Info-Postfach ist bei IONOS gerade nicht erreichbar. Bitte Verbindung und Zugang prüfen.'}
+        return {'error': 'Das Postfach ist bei IONOS gerade nicht erreichbar. Bitte Verbindung und Zugang prüfen.'}
     except Exception:
         return {'error': 'Die Nachricht konnte nicht verarbeitet werden.'}
 

@@ -8,7 +8,7 @@ commonHeaders();
 $user = requireAuth();
 $email = strtolower(trim((string)$user['email']));
 if (!in_array($email, ['cw@sv-schuett.eu', 'cw@sv-netzwerk.eu', 'ws@sv-schuett.eu'], true)) {
-    apiError(403, 'Das Info-Postfach ist für dieses Portalkonto nicht freigegeben.');
+    apiError(403, 'Das Postfach ist für dieses Portalkonto nicht freigegeben.');
 }
 if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 
