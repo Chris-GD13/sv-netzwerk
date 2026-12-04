@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/svnet-branding.php';
 require_once __DIR__.'/review-correspondence.php';
+require_once __DIR__.'/standalone-mail-core.php';
 
 require_once __DIR__ . '/config.php';
 commonHeaders();
@@ -171,6 +172,10 @@ $action = (string)($_GET['action'] ?? 'status');
 
 try {
     if ($action === 'status') {
+        if (filter_var($_GET['standalone'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            header('Cache-Control: no-store');
+            apiJson(['ok'=>true, 'sender'=>STANDALONE_MAIL_FROM, 'sender_name'=>'SV-Netzwerk', 'configured'=>standaloneMailConfigured()]);
+        }
         apiJson(['ok' => true, 'sender' => $profile['sender'], 'sender_name' => $profile['sender_name']]);
     }
 
@@ -197,6 +202,13 @@ try {
         $text = trim((string)($_POST['body'] ?? ''));
         if ($text === '') throw new RuntimeException('E-Mail-Text fehlt.');
         reviewAssertCorrespondence($subject."\n".$text);
+
+        if ($standalone) {
+            if (preg_match('/[\r\n]/', $subject)) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
+            $addresses = static fn(array $recipients): array => array_column(array_column($recipients, 'emailAddress'), 'address');
+            standaloneMailSend($subject, omHtml(standaloneMailText($text)), $addresses($to), $addresses($cc), $addresses($bcc));
+            apiJson(['ok'=>true, 'subject'=>$subject, 'sender'=>STANDALONE_MAIL_FROM]);
+        }
 
         $signature = preg_match('/Mit freundlichen Grüßen\s*'.preg_quote((string)$profile['sender_name'],'/').'/iu', $text)
             ? '' : '<p>'.omHtml("Mit freundlichen Grüßen\n".reviewSignature((string)$profile['sender_name'])).'</p>';

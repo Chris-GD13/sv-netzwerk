@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../public/intern/api/document-review-core.php';
+require_once __DIR__.'/../public/intern/api/standalone-mail-core.php';
 function senderFunction(string $file,string $name):void {
     $source=file_get_contents($file);$start=strpos($source,'function '.$name.'(');$next=strpos($source,'\nfunction ',$start+1);
     // All selected helpers are self-contained and followed by another function.
@@ -20,3 +21,32 @@ foreach ([['Christian Wächter','cw'],['Marc Schütt','ms'],['Holger Roth','hr']
 $draft=krDraftBody(['quote_number'=>'TEST-17','net'=>1000,'gross'=>1190,'sender_name'=>'Christian Wächter']);
 if(!str_contains($draft,reviewSignature('Christian Wächter'))||str_contains($draft,'SV-Büro Marc Schütt'))throw new RuntimeException('KVA signature differs from invoice and offer');
 echo "Rechnung, Angebot, KVA und technische Mail verwenden je Profil das verbundene Konto.\n";
+
+$text = "Guten Tag,\n\nHier ist die Freigabe.";
+$signature = "Mit freundlichen Grüßen\n".reviewSignature('Christian Wächter');
+$legacy = str_replace("Grüßen\n", "Grüßen\n\n", $signature);
+$expected = $text."\n\n".$signature;
+if (standaloneMailText($text) !== $expected || standaloneMailText($text."\r\n\r\n".$legacy."\n\n".$signature) !== $expected) {
+    throw new RuntimeException('Die Freigabe-Mail muss genau eine Signatur enthalten.');
+}
+$custom = $text."\n\nViele Grüße\nMax Muster";
+if (standaloneMailText($custom) !== $custom) throw new RuntimeException('Eine eigene Signatur wurde überschrieben.');
+
+$file = tmpfile();
+$mime = tmpfile();
+$bytes = str_repeat("Beleg\x00\xff", 12000);
+fwrite($file, $bytes);
+standaloneMailMime($mime, 'Freigabe KVA', '<strong>Freigegeben</strong>', ['first@example.invalid'], [], [
+    ['name'=>'Angebot über 1.000 €.pdf', 'path'=>stream_get_meta_data($file)['uri']],
+]);
+rewind($mime);
+$message = stream_get_contents($mime);
+if (!str_starts_with($message, "From: SV-Netzwerk <info@sv-netzwerk.eu>\r\nTo: first@example.invalid\r\n")
+    || preg_match('/^Bcc:/mi', $message) || substr_count($message, 'Content-ID: <sv-netzwerk-logo>') !== 1
+    || !str_contains($message, chunk_split(base64_encode($bytes), 76, "\r\n"))
+    || !str_contains($message, rawurlencode('Angebot über 1.000 €.pdf'))) {
+    throw new RuntimeException('MIME-Absender, Logo oder Originalanhang entsprechen nicht den Versanddaten.');
+}
+fclose($mime);
+fclose($file);
+echo "E-Mail ohne Fall verwendet den IONOS-Absender, eine Signatur und unveränderte Anhänge.\n";

@@ -28,9 +28,10 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       <div class="p2-field"><label for="mail-type">Unterlage</label><select id="mail-type"><option value="Kostenvoranschlag">Kostenvoranschlag</option><option value="Rechnung">Rechnung</option><option value="Nachtrag">Nachtrag</option><option value="Sonstige Unterlage">Sonstige Unterlage</option></select></div>
       <div class="p2-field"><label for="mail-net">Betrag netto</label><input id="mail-net" type="text" placeholder="wird aus der Unterlage übernommen"></div>
       <div class="p2-field"><label for="mail-gross">Betrag brutto</label><input id="mail-gross" type="text" placeholder="wird aus der Unterlage übernommen"></div>
+      <div class="p2-field p2-field--full"><p id="mail-sender-status" role="status">Absender wird geprüft …</p></div>
       <div class="p2-field p2-field--full"><label for="mail-subject">Betreff</label><input id="mail-subject" required placeholder="Freigabe Kostenvoranschlag"></div>
       <div class="p2-field p2-field--full"><label for="mail-body">Nachricht</label><textarea id="mail-body" rows="9" required placeholder="Text der E-Mail"></textarea></div>
-      <div class="p2-field p2-field--full"><label for="mail-files">KVA, Rechnung oder weitere Anhänge</label><div id="mail-drop" class="mail-drop" tabindex="0" role="button">Dateien hierher ziehen und ablegen oder über die Dateiauswahl hinzufügen<br><small>Einzeldateien bis 100 MB</small></div><input id="mail-files" type="file" multiple></div>
+      <div class="p2-field p2-field--full"><label for="mail-files">KVA, Rechnung oder weitere Anhänge</label><div id="mail-drop" class="mail-drop" tabindex="0" role="button">Dateien hierher ziehen und ablegen oder über die Dateiauswahl hinzufügen<br><small>Für den Versand zusammen bis 70 MB</small></div><input id="mail-files" type="file" multiple></div>
       <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">KVA / Rechnung auslesen</button><button class="p2-action" type="submit">E-Mail senden</button></div>
     </form>
     <div id="mail-message" class="p2-message" hidden></div>
@@ -52,6 +53,14 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
 <script is:inline>
 (() => {
   const q = (id) => document.getElementById(id);
+  const mailApi = '/intern/api/outlook-case-mail.php';
+  fetch(mailApi + '?action=status&standalone=1', { credentials: 'same-origin', cache: 'no-store' })
+    .then(async (response) => {
+      if (!response.ok) throw new Error('Absender konnte nicht geprüft werden.');
+      const { sender, configured } = await response.json();
+      q('mail-sender-status').textContent = configured ? 'Absender: ' + sender : 'Versand über ' + sender + ' am Portalserver noch nicht eingerichtet.';
+    })
+    .catch(() => { q('mail-sender-status').textContent = 'Absender konnte nicht geprüft werden.'; });
   const panels = [...document.querySelectorAll('[data-panel]')];
   document.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => {
     panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== button.dataset.tool; });
@@ -89,7 +98,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       const documentLabel = kind === 'Rechnung' ? 'Rechnung' : 'KVA';
       const quote = a.quote_number ? ' ' + a.quote_number : '';
       const totals = net !== null && gross !== null ? ' über netto ' + money(net) + ' bzw. ' + money(gross) + ' brutto' : '';
-      q('mail-body').value = salutation + '\n\n' + 'der vorgelegte ' + documentLabel + quote + totals + ' wird hiermit zur Ausführung freigegeben.\n\nMit freundlichen Grüßen\n\nChristian Wächter\nRegulierer und Bausachverständiger\nSV-Netzwerk\nDIN EN ISO/IEC 17024 zertifiziert\ncw@sv-netzwerk.eu\nhttps://www.sv-netzwerk.eu/';
+      q('mail-body').value = salutation + '\n\n' + 'der vorgelegte ' + documentLabel + quote + totals + ' wird hiermit zur Ausführung freigegeben.';
       message.textContent = 'Unterlage ausgelesen. Bitte Empfänger prüfen und anschließend senden.';
     } catch (error) { message.className = 'p2-message is-error'; message.textContent = error.message; }
   });
@@ -105,7 +114,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
     form.append('damage_type', q('mail-type').value); form.append('body', q('mail-body').value.trim()); form.append('standalone', '1');
     [...(q('mail-files').files || [])].forEach((file, index) => form.append('attachment_' + index, file));
     try {
-      const response = await fetch('/intern/api/outlook-case-mail.php?action=send', { method: 'POST', credentials: 'same-origin', body: form });
+      const response = await fetch(mailApi + '?action=send', { method: 'POST', credentials: 'same-origin', body: form });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.ok) throw new Error(data.error || 'E-Mail konnte nicht versendet werden.');
       message.textContent = 'E-Mail wurde gesendet. Absender: ' + data.sender;

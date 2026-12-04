@@ -91,6 +91,14 @@ und Teamnachricht sowie Bestätigung im jeweiligen Firmenpostfach prüfen.
 Aktivierung des SMTP-Zugangs steht bis zur vertraulichen Eingabe des
 bestehenden Postfachkennworts noch aus.
 
+Portal 2.0 verwendet für „E-Mail ohne Fall“ das lokale msmtp-Konto für
+`info@sv-netzwerk.eu`. Die für PHP-FPM lesbare msmtp-Konfiguration muss
+für diese Adresse `smtp.ionos.de` mit TLS und SMTP-Anmeldung auswählen.
+Der Portalstatus prüft die ausgewählte lokale Konfiguration ohne Versand.
+Die SMTP-Anmeldung und die Annahme der Nachricht sind erst mit einem echten
+Versand bestätigt. Das Postfachkennwort gehört ausschließlich in die
+geschützte Laufzeitkonfiguration.
+
 PHP läuft über die globale IONOS-PHP-FPM-Konfiguration. In `.htaccess` keinen
 `SetHandler` ergänzen: Das kann PHP-FPM überschreiben und PHP-Quelltext
 offenlegen. `.env` und `intern/photos` werden vom Deployment nie überschrieben.
