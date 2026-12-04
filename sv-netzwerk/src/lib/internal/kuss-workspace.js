@@ -16,6 +16,9 @@ let detailRequest = 0;
 let inboxKnown = new Set();
 let inboxStarted = false;
 let connected = false;
+let caseFolder = '';
+let deliveryKey = '';
+let deliverySelection = '';
 
 function feedback(id, message, error = false) {
   const status = $(id);
@@ -131,15 +134,69 @@ function updateFields() {
   $('kuss-action').querySelector('button').disabled = !operation;
 }
 
+function bindCase(folder, jobId) {
+  caseFolder = folder || '';
+  $('kuss-case').hidden = !caseFolder;
+  $('kuss-case-delivery').hidden = !caseFolder || !(actions[current?.state] ?? []).some(([value]) => value === 'document');
+  if (!caseFolder) return;
+  const search = new URLSearchParams({fallordner:caseFolder,kuss_auftrag:jobId});
+  $('kuss-case').href = '/intern/versicherungsfaelle/?' + search + '#vf-assistant-panel';
+}
+
+function renderDeliveryLog(deliveries) {
+  const items = (deliveries ?? []).map(delivery => {
+    const item = document.createElement('li');
+    const time = new Date(delivery.created_at.replace(' ', 'T') + 'Z').toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+    const result = delivery.state === 'sent' ? 'Von KUSS bestätigt · ' + delivery.receipt_id : 'KUSS-Bestätigung offen';
+    item.textContent = [time, result, delivery.file_names.join(', ')].join(' · ');
+    return item;
+  });
+  $('kuss-case-delivery-log').replaceChildren(...items);
+}
+
+function appendCaseFiles(items, prefix = '') {
+  return items.flatMap(item => {
+    if (item.folder) return appendCaseFiles(item.children ?? [], prefix + item.name + ' / ');
+    if (['json','html','htm','eml'].includes(item.name.split('.').at(-1).toLowerCase()) ||
+        item.mimeType?.startsWith('application/vnd.google-apps.')) return [];
+    const label = document.createElement('label');
+    const choice = document.createElement('input');
+    choice.type = 'checkbox';
+    choice.value = item.id;
+    label.append(choice, document.createTextNode(prefix + item.name));
+    return [label];
+  });
+}
+
+async function loadCaseFiles() {
+  const folder = caseFolder;
+  if (!folder || $('kuss-case-delivery').hidden) return;
+  const box = $('kuss-case-files');
+  feedback('kuss-case-delivery-status','Fallunterlagen werden geladen …');
+  try {
+    const data = await request('list',{folder_id:folder},undefined,'/intern/api/case-file-browser.php');
+    if (folder !== caseFolder) return;
+    const options = appendCaseFiles(data.items ?? []);
+    box.replaceChildren(...options);
+    feedback('kuss-case-delivery-status', options.length ? '' : 'In der Fallakte sind noch keine versandfähigen Dateien abgelegt.');
+  } catch (error) {
+    if (folder === caseFolder) feedback('kuss-case-delivery-status',error.message,true);
+  }
+}
+
 async function loadDetail(id, {reset = true} = {}) {
   const serial = ++detailRequest;
   if (reset) {
     current = null;
+    caseFolder = '';
+    deliveryKey = deliverySelection = '';
     $('kuss-detail').hidden = true;
     $('kuss-case').hidden = true;
     feedback('kuss-action-status','');
     feedback('kuss-import-status','');
     $('kuss-action').reset();
+    $('kuss-case-delivery-form').reset();
+    $('kuss-case-files').replaceChildren();
   }
   try {
     const data = await request('job', {id});
@@ -156,6 +213,9 @@ async function loadDetail(id, {reset = true} = {}) {
     }));
     $('kuss-operation').replaceChildren(new Option('Vorgang auswählen',''), ...(actions[current.state] ?? []).map(([value,label]) => new Option(label,value)));
     updateFields();
+    bindCase(data.folder_id, id);
+    renderDeliveryLog(data.deliveries);
+    if (reset) void loadCaseFiles();
     $('kuss-detail').hidden = false;
     if (reset) $('kuss-detail-title').focus();
     if (inboxKnown.has(id)) void request('seen',{}, {id}).then(() => refreshInbox()).catch(() => {});
@@ -211,8 +271,8 @@ $('kuss-import').addEventListener('click', async event => {
     const {summary} = await request('kuss_import', {}, {job_id:id}, '/intern/api/google-drive-sync.php');
     if (current?.id !== id) return;
     if (!summary?.folder_id) throw new Error(summary?.skipped?.[0]?.reason || 'Die Fallakte konnte nicht vollständig übernommen werden.');
-    $('kuss-case').href = '/intern/versicherungsfaelle/?' + new URLSearchParams({fallordner:summary.folder_id});
-    $('kuss-case').hidden = false;
+    bindCase(summary.folder_id,id);
+    void loadCaseFiles();
     feedback('kuss-import-status', 'Fallakte aktualisiert · ' + summary.messages_imported + ' neue Nachrichten · ' + summary.attachments_imported + ' neue Anhänge');
   } catch (error) {
     if (current?.id === id) feedback('kuss-import-status',error.message,true);
@@ -222,6 +282,41 @@ $('kuss-import').addEventListener('click', async event => {
 });
 
 $('kuss-operation').addEventListener('change', updateFields);
+$('kuss-files-refresh').addEventListener('click', loadCaseFiles);
+$('kuss-case-delivery-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const job = current;
+  const ids = [...$('kuss-case-files').querySelectorAll('input:checked')].map(input => input.value);
+  if (!job || !caseFolder || ids.length < 1 || ids.length > 10) {
+    feedback('kuss-case-delivery-status','Bitte eine bis zehn Dateien auswählen.',true);
+    return;
+  }
+  const content = $('kuss-case-comment').value.trim();
+  const selection = JSON.stringify([job.id, ids, content]);
+  if (selection !== deliverySelection) {
+    deliverySelection = selection;
+    deliveryKey = crypto.randomUUID();
+  }
+  if (!window.confirm(ids.length + ' freigegebene Datei(en) für ' + (job.case || job.reference || job.id) + ' an R+V übermitteln?')) return;
+  const button = event.submitter;
+  button.disabled = true;
+  feedback('kuss-case-delivery-status','Die ausgewählten Dateien werden an KUSS übermittelt …');
+  try {
+    const result = await request('case_delivery',{}, {
+      id:job.id, expected_state:job.state, submission_id:deliveryKey,
+      file_ids:ids, content, approved:$('kuss-case-approved').checked,
+    });
+    if (current?.id !== job.id) return;
+    event.target.reset();
+    deliveryKey = deliverySelection = '';
+    feedback('kuss-case-delivery-status','KUSS hat den Versand bestätigt · Vorgang ' + result.receipt_id);
+    await loadDetail(job.id,{reset:false});
+  } catch (error) {
+    if (current?.id === job.id) feedback('kuss-case-delivery-status',error.message,true);
+  } finally {
+    button.disabled = false;
+  }
+});
 $('kuss-action').addEventListener('submit', async event => {
   event.preventDefault();
   const job = current;
@@ -252,7 +347,10 @@ $('kuss-action').addEventListener('submit', async event => {
 });
 
 request('status').then(data => {
-  if (renderConnection(data)) return Promise.all([loadList(1),refreshInbox()]);
+  if (renderConnection(data)) {
+    const job = new URLSearchParams(location.search).get('auftrag');
+    return Promise.all([loadList(1),refreshInbox(),job ? loadDetail(job) : null]);
+  }
   feedback('kuss-status','Für den Auftragseingang zuerst die KUSS-Verbindung einrichten.');
 }).catch(error => {
   $('kuss-settings').open = true;

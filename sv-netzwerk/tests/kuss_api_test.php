@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../public/intern/api/kuss-core.php';
 require_once __DIR__ . '/../public/intern/api/kuss-webhook-core.php';
+require_once __DIR__ . '/../public/intern/api/kuss-case-delivery.php';
 function check(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 function rejects(callable $work, string $message): void { try { $work(); } catch (InvalidArgumentException|RuntimeException) { return; } throw new RuntimeException($message); }
 $payload = rtrim(strtr(base64_encode(json_encode(['exp' => time() + 3600])), '+/', '-_'), '=');
@@ -53,4 +54,27 @@ check(kussWebhookSettingsAttributes(['attribute'=>['webhookUrl'=>'https://exampl
 ], 'Both provider settings representations resolve to the same fields');
 check(kussWebhookSameEndpoint('https://example.invalid/hook?connection=%61','https://example.invalid/hook?connection=a'), 'Provider URL escaping preserves the same receiver');
 check(!kussWebhookSameEndpoint('https://elsewhere.invalid/hook?connection=a','https://example.invalid/hook?connection=a'), 'Different receiver must never be treated as ours');
+$testRoot = sys_get_temp_dir().'/svnet-kuss-send-'.bin2hex(random_bytes(6));
+mkdir($testRoot.'/objects',0700,true);
+putenv('IONOS_STORAGE_ROOT='.$testRoot);
+putenv('PORTAL_STORAGE_BACKEND=ionos');
+try {
+    $store = new PDO('sqlite:'.$testRoot.'/index.sqlite');
+    $store->exec('CREATE TABLE items(id TEXT PRIMARY KEY,parent TEXT,name TEXT,mime TEXT,meta TEXT,path TEXT,verified INTEGER)');
+    $entry = $store->prepare('INSERT INTO items VALUES(?,?,?,?,?,?,1)');
+    $entry->execute(['case-b','','Andere Fallakte','application/vnd.google-apps.folder','{}','']);
+    $entry->execute(['metadata','case-a','00_Falldaten.json','application/json','{}','']);
+    $entry->execute(['report','case-a','Schadenbericht.pdf','application/pdf','{}','']);
+    $entry->execute(['foreign','case-b','Fremdanlage.pdf','application/pdf','{}','']);
+    file_put_contents($testRoot.'/objects/metadata','{"kuss_job_id":"7"}');
+    check(kussCaseDeliveryFiles('case-a',['report'],'7')[0]['name']==='Schadenbericht.pdf', 'Linked case report eligible for delivery');
+    rejects(fn()=>kussCaseDeliveryFiles('case-a',['foreign'],'7'), 'Foreign attachment blocked before delivery');
+    rejects(fn()=>kussCaseDeliveryFiles('case-a',['metadata'],'7'), 'Internal case metadata cannot be sent');
+    rejects(fn()=>kussCaseDeliveryFiles('case-a',['report'],'8'), 'Linked case cannot be sent to a different KUSS job');
+} finally {
+    if (is_file($testRoot.'/objects/metadata')) unlink($testRoot.'/objects/metadata');
+    rmdir($testRoot.'/objects');
+    if (is_file($testRoot.'/index.sqlite')) unlink($testRoot.'/index.sqlite');
+    rmdir($testRoot);
+}
 echo "KUSS API tests passed\n";

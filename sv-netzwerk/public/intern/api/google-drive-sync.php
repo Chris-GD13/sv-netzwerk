@@ -13,6 +13,7 @@ require_once __DIR__ . '/notes-import-core.php';
 require_once __DIR__ . '/case-identity.php';
 require_once __DIR__ . '/kuss-core.php';
 require_once __DIR__ . '/kuss-import-core.php';
+require_once __DIR__ . '/kuss-case-delivery.php';
 require_once __DIR__ . '/services/RuleDriveRead.php';
 commonHeaders();
 $user = requireAuth();
@@ -328,6 +329,11 @@ case'kuss_import':
         if($jobId!==null){
             if(!hash_equals((string)($_SESSION['kuss_csrf']??''),(string)($_SERVER['HTTP_X_KUSS_CSRF']??''))||empty($_SESSION['kuss_csrf']))apiError(403,'Sitzungsprüfung fehlgeschlagen.');
             $summary=ionosWithImportLock('kuss-import:'.$jobId,fn()=>kussImportJobs($user,$token,1,$jobId));
+            if (!empty($summary['folder_id'])) {
+                kussCaseDeliverySchema(db());
+                $link = db()->prepare('INSERT INTO kuss_case_links(user_id,job_id,folder_id) VALUES(?,?,?) ON DUPLICATE KEY UPDATE folder_id=VALUES(folder_id)');
+                $link->execute([(int)$portalUser['id'],$jobId,$summary['folder_id']]);
+            }
         }else $summary=kussImportJobs($user,$token,(int)($body['pages']??2));
         apiJson(['ok'=>true,'summary'=>$summary]);}
     catch(InvalidArgumentException|RuntimeException $e){apiError($e->getCode()===502?502:409,$e->getMessage());}

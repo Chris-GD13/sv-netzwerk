@@ -167,13 +167,18 @@ function kussReportAttributes(array $input): array
 
 function kussUploadAttachment(string $token, array $file): string
 {
-    kussTokenClaims($token);
     if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
         throw new InvalidArgumentException('Die Datei konnte nicht vollständig hochgeladen werden.');
     }
     $path = $file['tmp_name'];
     $name = basename(str_replace('\\','/', (string)$file['name']));
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path) ?: 'application/octet-stream';
+    return kussUploadPath($token, $path, $name, $mime);
+}
+
+function kussUploadPath(string $token, string $path, string $name, string $mime): string
+{
+    kussTokenClaims($token);
     $curl = curl_init(KUSS_API_BASE.'/attachments');
     curl_setopt_array($curl, [
         CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>false, CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,

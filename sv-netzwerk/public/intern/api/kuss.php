@@ -4,6 +4,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/kuss-core.php';
 require_once __DIR__ . '/kuss-import-core.php';
 require_once __DIR__ . '/kuss-webhook-core.php';
+require_once __DIR__ . '/kuss-case-delivery.php';
 commonHeaders();
 header('Cache-Control: no-store');
 $user = requireAuth(); $owner = (int)$user['id'];
@@ -14,8 +15,8 @@ $csrf = $_SESSION['kuss_csrf'];
 // Release the session before any remote API call.
 session_write_close();
 try {
-    if (!in_array($action, ['status','connect','jobs','job','operation','document','inbox','webhook_enable','seen'], true)) apiError(404, 'Unbekannte KUSS-Aktion.');
-    $write = in_array($action, ['connect','operation','document','webhook_enable','seen'], true);
+    if (!in_array($action, ['status','connect','jobs','job','operation','document','inbox','webhook_enable','seen','case_delivery'], true)) apiError(404, 'Unbekannte KUSS-Aktion.');
+    $write = in_array($action, ['connect','operation','document','webhook_enable','seen','case_delivery'], true);
     if ($method !== ($write ? 'POST' : 'GET')) apiError(405, 'HTTP-Methode nicht zulässig.');
     $pdo = db(); kussSchema($pdo); $connection = kussConnection($pdo, $owner);
     if ($action === 'status') apiJson(['ok' => true, 'connected' => $connection !== null,
@@ -80,7 +81,9 @@ try {
                 'attachment_count'=>count(kussRelationIds($message, 'attachments')),
             ];
         }
-        apiJson(['ok'=>true,'job'=>$job,'messages'=>$timeline]);
+        kussCaseDeliverySchema($pdo);
+        $folder = kussCaseLink($pdo,$owner,$id);
+        apiJson(['ok'=>true,'job'=>$job,'messages'=>$timeline,'folder_id'=>$folder,'deliveries'=>kussCaseDeliveries($pdo,$owner,$id)]);
     }
     $input = $action === 'document' ? $_POST : requestBody();
     $id = kussIdentifier($input['id'] ?? null);
@@ -92,30 +95,35 @@ try {
     try {
         $current = kussRequestJob($token, $id)['data'] ?? [];
         $state = (string)(kussResourceAttributes($current)['state'] ?? '');
-        if ($state !== ($input['expected_state'] ?? null) || !kussCanAct($state, $operation)) {
+        if ($action === 'case_delivery') {
+            kussCaseDeliverySchema($pdo);
+            $receiptId = kussDeliverCaseFiles($pdo,$user,$token,$id,$state,$input);
+        } elseif ($state !== ($input['expected_state'] ?? null) || !kussCanAct($state, $operation)) {
             throw new InvalidArgumentException('Der KUSS-Auftragsstatus hat sich geändert oder erlaubt diese Aktion nicht. Bitte den Auftrag neu laden.');
         }
-        $transport = 'POST';
-        if ($operation === 'document') {
-            $attachment = kussUploadAttachment($token, $_FILES['attachment'] ?? []);
-            $path = '/documents';
-            $payload = ['data'=>['type'=>'documents','relationships'=>[
-                'job'=>['data'=>['type'=>'jobs','id'=>$id]],
-                'attachments'=>['data'=>[['type'=>'attachments','id'=>$attachment]]],
-            ]]];
-        } elseif ($operation === 'report') {
-            $attributes = kussReportAttributes($input);
-            $report = kussRequest($token,'GET','/jobs/'.rawurlencode($id).'/report')['data'] ?? [];
-            $reportId = kussIdentifier($report['id'] ?? null);
-            $path = '/report/'.rawurlencode($reportId);
-            $payload = ['data'=>['type'=>'reports','id'=>$reportId,'attributes'=>$attributes]];
-            $transport = 'PATCH';
-        } else {
-            [$path, $payload] = kussJobAction($id, $input);
+        if ($action !== 'case_delivery') {
+            $transport = 'POST';
+            if ($operation === 'document') {
+                $attachment = kussUploadAttachment($token, $_FILES['attachment'] ?? []);
+                $path = '/documents';
+                $payload = ['data'=>['type'=>'documents','relationships'=>[
+                    'job'=>['data'=>['type'=>'jobs','id'=>$id]],
+                    'attachments'=>['data'=>[['type'=>'attachments','id'=>$attachment]]],
+                ]]];
+            } elseif ($operation === 'report') {
+                $attributes = kussReportAttributes($input);
+                $report = kussRequest($token,'GET','/jobs/'.rawurlencode($id).'/report')['data'] ?? [];
+                $reportId = kussIdentifier($report['id'] ?? null);
+                $path = '/report/'.rawurlencode($reportId);
+                $payload = ['data'=>['type'=>'reports','id'=>$reportId,'attributes'=>$attributes]];
+                $transport = 'PATCH';
+            } else {
+                [$path, $payload] = kussJobAction($id, $input);
+            }
+            $receipt = kussRequest($token, $transport, $path, [], $payload, [200,201]);
+            $receiptId = (string)($receipt['data']['id'] ?? '');
+            if ($receiptId === '') throw new RuntimeException('KUSS hat keine eindeutige Bestätigung geliefert. Bitte den Auftrag vor einem erneuten Versuch in KUSS prüfen.', 502);
         }
-        $receipt = kussRequest($token, $transport, $path, [], $payload, [200,201]);
-        $receiptId = (string)($receipt['data']['id'] ?? '');
-        if ($receiptId === '') throw new RuntimeException('KUSS hat keine eindeutige Bestätigung geliefert. Bitte den Auftrag vor einem erneuten Versuch in KUSS prüfen.', 502);
     } finally {
         $unlock = $pdo->prepare('SELECT RELEASE_LOCK(?)');
         $unlock->execute([$lockName]);
