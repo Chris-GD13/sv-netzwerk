@@ -33,7 +33,7 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
       <div class="p2-field p2-field--full"><label for="mail-body">Nachricht</label><textarea id="mail-body" rows="9" required placeholder="Text der E-Mail"></textarea></div>
       <div class="p2-field p2-field--full"><label for="mail-files">KVA, Rechnung oder weitere Anhänge</label><div id="mail-drop" class="mail-drop" tabindex="0" role="button">Dateien hierher ziehen und ablegen oder über die Dateiauswahl hinzufügen<br><small>Für den Versand zusammen bis 70 MB</small></div><input id="mail-files" type="file" multiple></div>
       <div class="p2-actions p2-field--full"><button class="p2-action p2-action--secondary" id="mail-generate" type="button">KVA / Rechnung auslesen</button><button class="p2-action p2-action--secondary" id="mail-preview-button" type="button">Formatierte Vorschau</button><button class="p2-action" type="submit">E-Mail senden</button></div>
-      <iframe id="mail-preview" class="p2-field--full" title="Formatierte E-Mail-Vorschau" sandbox hidden style="width:100%;min-height:410px;border:1px solid #d7e0e6;border-radius:4px;background:white"></iframe>
+      <iframe id="mail-preview" class="p2-field--full" title="Formatierte E-Mail-Vorschau" sandbox="" hidden style="width:100%;min-height:410px;border:1px solid #d7e0e6;border-radius:4px;background:white"></iframe>
     </form>
     <div id="mail-message" class="p2-message" hidden></div>
   </section>
