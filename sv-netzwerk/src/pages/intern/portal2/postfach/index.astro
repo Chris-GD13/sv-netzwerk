@@ -25,11 +25,11 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
       <p id="mail-hint">Wähle eine Nachricht aus dem Postfach.</p>
       <div id="mail-message" hidden>
         <header><h2 id="mail-subject"></h2><p id="mail-details"></p></header>
-        <div class="mail-actions">
+        <div class="mail-actions mail-message-actions">
           <button type="button" id="mail-reply">Antworten</button>
           <button type="button" id="mail-forward">Weiterleiten</button>
           <button type="button" id="mail-seen"></button>
-          <label>Verschieben nach<select id="mail-move"></select></label>
+          <select id="mail-move" aria-label="Verschieben nach"></select>
         </div>
         <div id="mail-body"></div>
         <ul id="mail-attachments" aria-label="Anhänge"></ul>
@@ -72,6 +72,9 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
   #mail-preview-body, #mail-body { white-space:pre-wrap; overflow-wrap:anywhere; color:#17324a; line-height:1.55; margin:1.4rem 0; }
   button, .mail-actions a, input, select, textarea { font:inherit; border:1px solid #aebfce; border-radius:4px; background:#fff; color:#14324a; padding:.55rem .65rem; }
   button, .mail-actions a { cursor:pointer; font-weight:700; font-size:.84rem; text-decoration:none; }
+  .mail-message-actions { flex-wrap:nowrap; overflow-x:auto; padding:3px; margin:-3px; }
+  .mail-message-actions > * { box-sizing:border-box; flex:0 0 auto; min-height:2.6rem; white-space:nowrap; font-size:.84rem; font-weight:700; }
+  .mail-message-actions select { max-width:14rem; text-overflow:ellipsis; }
   button:disabled { opacity:.5; cursor:default; }
   button.primary { background:#163a56; color:#fff; border-color:#163a56; }
   label { display:grid; gap:.3rem; font-size:.85rem; font-weight:700; }

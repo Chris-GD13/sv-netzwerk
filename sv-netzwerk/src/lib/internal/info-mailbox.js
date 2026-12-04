@@ -52,7 +52,7 @@ function showSelection(message) {
   byId('reply').textContent = state.folder === 'drafts' ? 'Entwurf öffnen' : 'Antworten';
   byId('reply').disabled = state.folder !== 'drafts' && !message.reply;
   byId('forward').hidden = state.folder === 'drafts';
-  byId('move').replaceChildren(new Option('Ordner wählen', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderLabel(folder), folder)));
+  byId('move').replaceChildren(new Option('Verschieben nach …', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderLabel(folder), folder)));
   byId('attachments').replaceChildren(...message.attachments.map(({ index, name }) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
