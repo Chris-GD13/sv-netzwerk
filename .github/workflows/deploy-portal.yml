@@ -287,6 +287,7 @@ jobs:
           PORTAL_GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
           PORTAL_GOOGLE_DRIVE_REDIRECT_URI: ${{ secrets.GOOGLE_DRIVE_REDIRECT_URI }}
           PORTAL_GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          PORTAL_IONOS_INFO_SMTP_PASSWORD: ${{ secrets.PORTAL_IONOS_INFO_SMTP_PASSWORD }}
         run: |
           set -euo pipefail
           test -n "$PORTAL_MS_TENANT_ID"
@@ -342,6 +343,9 @@ jobs:
           write_optional_env GOOGLE_DRIVE_REFRESH_TOKEN "$PORTAL_GOOGLE_DRIVE_REFRESH_TOKEN"
           write_optional_env GOOGLE_DRIVE_REDIRECT_URI "$PORTAL_GOOGLE_DRIVE_REDIRECT_URI"
           write_optional_env GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON "$PORTAL_GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON"
+          if [ -n "$PORTAL_IONOS_INFO_SMTP_PASSWORD" ]; then
+            write_optional_env STANDALONE_SMTP_PASSWORD_B64 "$(printf '%s' "$PORTAL_IONOS_INFO_SMTP_PASSWORD" | base64 -w0)"
+          fi
           {
             printf 'APP_SECRET=%s\n' "$app_secret"
             if [ -n "${PORTAL_OPENAI_ASSISTANT_API_KEY:-}" ]; then

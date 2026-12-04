@@ -7,6 +7,12 @@ require_once __DIR__.'/svnet-branding.php';
 const STANDALONE_MAIL_FROM = 'info@sv-netzwerk.eu';
 const STANDALONE_MAIL_MAX_ATTACHMENTS = 70_000_000;
 
+function standaloneMailPassword(): ?string
+{
+    $value = base64_decode(env('STANDALONE_SMTP_PASSWORD_B64'), true);
+    return is_string($value) && $value !== '' ? $value : null;
+}
+
 function standaloneMailText(string $text): string
 {
     $text = rtrim(str_replace(["\r\n", "\r"], "\n", $text));
@@ -31,6 +37,7 @@ function standaloneMailCommand(): array
 
 function standaloneMailConfigured(): bool
 {
+    if (standaloneMailPassword() !== null) return true;
     if (!is_executable('/usr/bin/msmtp') || !function_exists('proc_open')) return false;
     $command = [...standaloneMailCommand(), '--pretend', '--', STANDALONE_MAIL_FROM];
     $process = @proc_open($command, [0=>['file','/dev/null','r'], 1=>['pipe','w'], 2=>['file','/dev/null','w']], $pipes);
@@ -111,7 +118,8 @@ function standaloneMailMime($stream, string $subject, string $html, array $to, a
 
 function standaloneMailSend(string $subject, string $html, array $to, array $cc, array $bcc): void
 {
-    if (!standaloneMailConfigured()) throw new RuntimeException('Der IONOS-Versand für '.STANDALONE_MAIL_FROM.' ist am Portalserver noch nicht eingerichtet.');
+    $password = standaloneMailPassword();
+    if ($password === null && !standaloneMailConfigured()) throw new RuntimeException('Der IONOS-Versand für '.STANDALONE_MAIL_FROM.' ist am Portalserver noch nicht eingerichtet.');
     $attachments = standaloneMailUploads($_FILES);
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Versanddatei konnte nicht vorbereitet werden.');
@@ -119,9 +127,29 @@ function standaloneMailSend(string $subject, string $html, array $to, array $cc,
         standaloneMailMime($stream, $subject, $html, $to, $cc, $attachments);
         if (!rewind($stream)) throw new RuntimeException('Versanddatei konnte nicht gelesen werden.');
         // Bcc addresses exist only in the SMTP envelope.
-        $command = [...standaloneMailCommand(), '--', ...array_values(array_unique([...$to, ...$cc, ...$bcc]))];
-        $process = @proc_open($command, [0=>$stream, 1=>['file','/dev/null','w'], 2=>['file','/dev/null','w']], $pipes);
-        if (!is_resource($process) || proc_close($process) !== 0) {
+        $recipients = array_values(array_unique([...$to, ...$cc, ...$bcc]));
+        if ($password !== null) {
+            $smtp = curl_init('smtps://smtp.ionos.de:465');
+            curl_setopt_array($smtp, [
+                CURLOPT_USERNAME=>STANDALONE_MAIL_FROM,
+                CURLOPT_PASSWORD=>$password,
+                CURLOPT_USE_SSL=>CURLUSESSL_ALL,
+                CURLOPT_MAIL_FROM=>'<'.STANDALONE_MAIL_FROM.'>',
+                CURLOPT_MAIL_RCPT=>array_map(static fn(string $address): string => '<'.$address.'>', $recipients),
+                CURLOPT_UPLOAD=>true,
+                CURLOPT_INFILE=>$stream,
+                CURLOPT_INFILESIZE=>fstat($stream)['size'],
+                CURLOPT_RETURNTRANSFER=>true,
+                CURLOPT_CONNECTTIMEOUT=>15,
+                CURLOPT_TIMEOUT=>120,
+            ]);
+            $accepted = curl_exec($smtp) !== false;
+        } else {
+            $command = [...standaloneMailCommand(), '--', ...$recipients];
+            $process = @proc_open($command, [0=>$stream, 1=>['file','/dev/null','w'], 2=>['file','/dev/null','w']], $pipes);
+            $accepted = is_resource($process) && proc_close($process) === 0;
+        }
+        if (!$accepted) {
             throw new RuntimeException('IONOS hat den Versand nicht bestätigt. Bitte prüfen Sie den Versandstatus, bevor Sie erneut senden.');
         }
     } finally {
