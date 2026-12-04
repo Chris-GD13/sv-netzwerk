@@ -48,7 +48,7 @@ const cardLinks = page.kind === 'cases' ? [['Neuen Fall anlegen', '/intern/porta
       </div>
       <div id="p2-drive-cases-result" class="p2-table-wrap" style="margin-top:16px"></div>
     </section>
-    <section class="p2-panel">
+    <section class="p2-panel" id="p2-chatgpt-panel" hidden>
       <h2>ChatGPT</h2>
       <div id="p2-chatgpt-status" class="p2-empty" role="status">Persönliche Verbindung wird geprüft …</div>
       <div class="p2-actions" style="margin-top:14px">
@@ -127,13 +127,15 @@ const cardLinks = page.kind === 'cases' ? [['Neuen Fall anlegen', '/intern/porta
       chatgptStatus.textContent = 'Persönliche Verbindung wird geprüft …';
       try {
         const data = await p2Api('/intern/api/chatgpt-onboarding.php');
+        const panel = document.getElementById('p2-chatgpt-panel');
+        panel.hidden = !data.required;
+        if (!data.required) return;
         const open = document.getElementById('p2-chatgpt-open');
         open.href = data.launch_url;
-        open.hidden = !data.required && !data.connected;
+        open.hidden = false;
         chatgptStatus.className = data.connected ? 'p2-message' : 'p2-message is-error';
         chatgptStatus.textContent = data.connected ? 'Dein Portalzugang ist mit dem ChatGPT-Plugin verbunden.'
-          : data.required ? 'Verbinde „SV-Netzwerk Fallbearbeitung“ im ChatGPT-Workspace mit deinem eigenen Portalzugang.'
-          : 'Für dieses Portalprofil ist keine ChatGPT-Verbindung eingerichtet.';
+          : 'Verbinde „SV-Netzwerk Fallbearbeitung“ im ChatGPT-Workspace mit deinem eigenen Portalzugang.';
       } catch (error) {
         chatgptStatus.className = 'p2-message is-error';
         chatgptStatus.textContent = error instanceof Error ? error.message : 'ChatGPT-Verbindung konnte nicht geprüft werden.';

@@ -15,16 +15,20 @@ $configuredUrl = static function (string $key, string $fallback): string {
 $installUrl = $configuredUrl('SV_CHATGPT_PLUGIN_INSTALL_URL', $defaultInstallUrl);
 $launchUrl = $configuredUrl('SV_CHATGPT_PLUGIN_LAUNCH_URL', $installUrl);
 $email = strtolower(trim((string)($user['email'] ?? '')));
-$required = ($user['role'] ?? '') !== 'pruefer'
-    || in_array($email, ['cw@sv-schuett.eu', 'cw@sv-netzwerk.eu', 'ks@sv-schuett.eu', 'ws@sv-schuett.eu', 'ms@sv-schuett.eu'], true);
-oauthSchema();
-$stmt = db()->prepare('SELECT COUNT(*) FROM oauth_refresh_tokens WHERE user_id=:user AND client_id=:client AND resource_uri=:resource AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
-$stmt->execute([
-    ':user'=>(int)$user['id'],
-    ':client'=>trim(env('SV_CHATGPT_PLUGIN_CLIENT_ID', '')) ?: SV_CHATGPT_WORKSPACE_CLIENT_ID,
-    ':resource'=>SV_MCP_RESOURCE,
-]);
-$connected = (int)$stmt->fetchColumn() > 0;
+$driveOnly = in_array($email, ['ks@sv-schuett.eu', 'ws@sv-schuett.eu'], true);
+$required = !$driveOnly && (($user['role'] ?? '') !== 'pruefer'
+    || in_array($email, ['cw@sv-schuett.eu', 'cw@sv-netzwerk.eu', 'ms@sv-schuett.eu'], true));
+$connected = false;
+if ($required) {
+    oauthSchema();
+    $stmt = db()->prepare('SELECT COUNT(*) FROM oauth_refresh_tokens WHERE user_id=:user AND client_id=:client AND resource_uri=:resource AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP()');
+    $stmt->execute([
+        ':user'=>(int)$user['id'],
+        ':client'=>trim(env('SV_CHATGPT_PLUGIN_CLIENT_ID', '')) ?: SV_CHATGPT_WORKSPACE_CLIENT_ID,
+        ':resource'=>SV_MCP_RESOURCE,
+    ]);
+    $connected = (int)$stmt->fetchColumn() > 0;
+}
 header('Cache-Control: no-store');
 apiJson([
     'ok'=>true,

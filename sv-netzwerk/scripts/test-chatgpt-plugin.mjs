@@ -38,8 +38,8 @@ assert.match(svGf, /normale Schadenbericht-Reihenfolge nicht verwenden/);
 assert.match(svGf, /Engel-\/Originalvorlage/);
 
 const onboardingApi = await read('sv-netzwerk/public/intern/api/chatgpt-onboarding.php');
-assert.match(onboardingApi, /ws@sv-schuett\.eu/);
-assert.match(onboardingApi, /ks@sv-schuett\.eu/);
+assert.match(onboardingApi, /\$driveOnly = in_array\(\$email, \['ks@sv-schuett\.eu', 'ws@sv-schuett\.eu'\], true\)/);
+assert.match(onboardingApi, /\$required = !\$driveOnly/);
 assert.match(onboardingApi, /ms@sv-schuett\.eu/);
 assert.match(onboardingApi, /'shared_account'=>false/);
 assert.match(onboardingApi, /SV_CHATGPT_PLUGIN_INSTALL_URL/);
