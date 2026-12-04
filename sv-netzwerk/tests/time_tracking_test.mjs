@@ -49,11 +49,11 @@ assert.match(api, /leave_admin_create/);
 for (const relativePath of ['src/pages/intern/zeiterfassung/index.astro', 'src/pages/intern/portal2/zeiterfassung/index.astro']) {
   const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
   const formatterSource = source.slice(source.indexOf('  const fmtMinutes='), source.indexOf('  const fmtDays='));
-  const { fmtBalance, parseBalance } = new Function(formatterSource + 'return { fmtBalance, parseBalance };')();
-  assert.equal(fmtBalance(35 * 60 + 28), '35:30');
-  assert.equal(fmtBalance(parseBalance('35,28')), '35:15');
-  assert.equal(fmtBalance(-17), '-0:15');
-  assert.equal(fmtBalance(-2), '0:00');
+  const { fmtMinutes, parseBalance } = new Function(formatterSource + 'return { fmtMinutes, parseBalance };')();
+  assert.equal(fmtMinutes(35 * 60 + 28), '35:28');
+  assert.equal(fmtMinutes(parseBalance('35,28')), '35:17');
+  assert.equal(fmtMinutes(-17), '-0:17');
+  assert.equal(fmtMinutes(-2), '-0:02');
   assert.equal(parseBalance('35:17'), 2117);
   assert.equal(parseBalance('35,5'), 2130);
   assert.throws(() => parseBalance('35:60'));
