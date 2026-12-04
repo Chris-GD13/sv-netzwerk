@@ -20,6 +20,9 @@ import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
 
   <section class="p2-panel">
     <h2>Auftragseingang</h2>
+    <p id="kuss-webhook-status" role="status" hidden></p>
+    <button class="p2-action p2-action--secondary" type="button" id="kuss-webhook-enable" hidden>Automatischen Auftragseingang aktivieren</button>
+    <ul id="kuss-new-jobs" aria-label="Neue R+V-Aufträge" hidden></ul>
     <form class="p2-form-grid" id="kuss-search">
       <div class="p2-field"><label for="kuss-query">Schadennummer, Aktenzeichen oder Betreff</label><input id="kuss-query" type="search" maxlength="120" /></div>
       <div class="p2-field"><label for="kuss-filter">Status</label><select id="kuss-filter">

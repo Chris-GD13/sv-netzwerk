@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../public/intern/api/kuss-core.php';
+require_once __DIR__ . '/../public/intern/api/kuss-webhook-core.php';
 function check(bool $condition, string $message): void { if (!$condition) throw new RuntimeException($message); }
 function rejects(callable $work, string $message): void { try { $work(); } catch (InvalidArgumentException|RuntimeException) { return; } throw new RuntimeException($message); }
 $payload = rtrim(strtr(base64_encode(json_encode(['exp' => time() + 3600])), '+/', '-_'), '=');
@@ -37,4 +38,14 @@ check(kussReportAttributes(['proposal'=>'known','proposal-price'=>'1250,15','cla
     'proposal'=>'known','claim'=>200000,'costs'=>9990,'proposal-price'=>125015,
 ], 'Net totals sent as integer euro cents');
 rejects(fn() => kussReportAttributes(['proposal'=>'known']), 'Known proposal requires a net amount');
+$event = ['action'=>'events_job_created','identifier'=>42,'job'=>['data'=>['id'=>'556']]];
+$raw = json_encode($event, JSON_THROW_ON_ERROR);
+$signature = 'sha1='.hash_hmac('sha1',$raw,'fixture-webhook-secret');
+check(kussWebhookSignatureValid($raw,$signature,'fixture-webhook-secret'), 'Provider signature accepted');
+check(!kussWebhookSignatureValid($raw."\n",$signature,'fixture-webhook-secret'), 'Any raw-body mutation rejects the signature');
+check(!kussWebhookSignatureValid($raw,$signature,'different-secret'), 'Another installation cannot sign an event');
+check(kussWebhookNewJob($event) === '556', 'Assignment event uses the job identifier, not the event identifier');
+check(kussWebhookNewJob(['action'=>'job_assigned','identifier'=>556]) === '556', 'Older assignment event resolves to the same job identifier');
+check(kussWebhookNewJob(['action'=>'events_message_created','identifier'=>556]) === null, 'Messages do not create new assignments');
+rejects(fn() => kussWebhookNewJob(['action'=>'events_job_created','identifier'=>'556/accept']), 'Webhook job ID is constrained');
 echo "KUSS API tests passed\n";

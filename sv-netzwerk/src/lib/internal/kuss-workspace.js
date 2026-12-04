@@ -13,6 +13,9 @@ let last = 1;
 let query = {};
 let listRequest = 0;
 let detailRequest = 0;
+let inboxKnown = new Set();
+let inboxStarted = false;
+let connected = false;
 
 function feedback(id, message, error = false) {
   const status = $(id);
@@ -41,12 +44,47 @@ function renderConnection(data) {
   csrf = data.csrf ?? csrf;
   const expires = data.expires_at ? new Date(data.expires_at.replace(' ', 'T') + 'Z') : null;
   const valid = data.connected && expires && expires > new Date();
+  connected = Boolean(valid);
   $('kuss-settings').open = !valid;
   feedback('kuss-connection', valid
     ? 'API-Zugang gespeichert. Token gültig bis ' + expires.toLocaleDateString('de-DE') + '.'
     : 'Bitte den API-Token des R+V-Dienstleisterkontos hinterlegen.');
   $('kuss-search').querySelector('button').disabled = !valid;
   return valid;
+}
+
+async function loadInbox({refreshList = false} = {}) {
+  if (!connected) return;
+  const inbox = await request('inbox');
+  $('kuss-webhook-enable').hidden = inbox.active;
+  $('kuss-webhook-status').hidden = false;
+  feedback('kuss-webhook-status', inbox.active
+    ? 'Automatischer Auftragseingang aktiv.' + (inbox.unread ? ' Neue Aufträge: ' + inbox.unread + '.' : '')
+    : 'Automatischer Auftragseingang ist noch nicht aktiviert.');
+  const list = $('kuss-new-jobs');
+  list.replaceChildren(...inbox.jobs.map(job => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'p2-action p2-action--secondary';
+    const received = new Date(job.received_at.replace(' ', 'T') + 'Z');
+    button.textContent = 'Neuen Auftrag öffnen · ' + received.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+    button.addEventListener('click', () => loadDetail(job.job_id));
+    item.append(button);
+    return item;
+  }));
+  list.hidden = inbox.jobs.length === 0;
+  const incoming = inboxStarted && inbox.jobs.some(job => !inboxKnown.has(job.job_id));
+  inboxKnown = new Set(inbox.jobs.map(job => job.job_id));
+  inboxStarted = true;
+  if (refreshList && incoming) await loadList(page);
+}
+
+function refreshInbox(options) {
+  return loadInbox(options).catch(error => {
+    $('kuss-webhook-status').hidden = false;
+    feedback('kuss-webhook-status',error.message,true);
+  });
 }
 
 async function loadList(target) {
@@ -120,6 +158,7 @@ async function loadDetail(id, {reset = true} = {}) {
     updateFields();
     $('kuss-detail').hidden = false;
     if (reset) $('kuss-detail-title').focus();
+    if (inboxKnown.has(id)) void request('seen',{}, {id}).then(() => refreshInbox()).catch(() => {});
   } catch (error) {
     if (serial === detailRequest) feedback(reset ? 'kuss-status' : 'kuss-action-status', error.message, true);
   }
@@ -131,7 +170,7 @@ $('kuss-connect').addEventListener('submit', async event => {
   try {
     const data = await request('connect', {}, {token:$('kuss-token').value.trim()});
     $('kuss-token').value = '';
-    if (renderConnection(data)) await loadList(1);
+    if (renderConnection(data)) await Promise.all([loadList(1),refreshInbox()]);
   } catch (error) {
     feedback('kuss-connection', error.message, true);
   } finally {
@@ -146,6 +185,21 @@ $('kuss-search').addEventListener('submit', event => {
 });
 $('kuss-prev').addEventListener('click', () => loadList(page - 1));
 $('kuss-next').addEventListener('click', () => loadList(page + 1));
+$('kuss-webhook-enable').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  feedback('kuss-webhook-status','Automatischer Auftragseingang wird in KUSS eingerichtet …');
+  try {
+    await request('webhook_enable',{}, {});
+    await refreshInbox();
+  } catch (error) {
+    feedback('kuss-webhook-status',error.message,true);
+  } finally {
+    button.disabled = false;
+  }
+});
+window.addEventListener('focus', () => refreshInbox({refreshList:true}));
+window.setInterval(() => { if (!document.hidden) void refreshInbox({refreshList:true}); }, 30000);
 
 $('kuss-import').addEventListener('click', async event => {
   const button = event.currentTarget;
@@ -198,7 +252,7 @@ $('kuss-action').addEventListener('submit', async event => {
 });
 
 request('status').then(data => {
-  if (renderConnection(data)) return loadList(1);
+  if (renderConnection(data)) return Promise.all([loadList(1),refreshInbox()]);
   feedback('kuss-status','Für den Auftragseingang zuerst die KUSS-Verbindung einrichten.');
 }).catch(error => {
   $('kuss-settings').open = true;
