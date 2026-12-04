@@ -1,9 +1,16 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/../public/intern/api/svnet-branding.php';
+require_once __DIR__.'/../public/intern/api/standalone-mail-core.php';
 require_once __DIR__.'/../public/intern/api/technical-release-pdf-core.php';
 require_once __DIR__.'/../public/intern/api/bki-settlement-core.php';
 function brandAssert(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}
+$christian = infoMailboxSignature('cw@sv-schuett.eu');
+$susanne = infoMailboxSignature('ws@sv-schuett.eu');
+brandAssert(str_contains($christian, 'Regulierer und Bausachverständiger') && str_contains($christian, 'DIN EN ISO/IEC 17024 zertifiziert'), 'Berufsbezeichnung und Zertifizierung für Christian');
+brandAssert(str_contains($susanne, 'Assistentin der Geschäftsleitung') && !str_contains($susanne, '17024'), 'Eigene Signatur für Susanne');
+foreach ([$christian, $susanne] as $signature) {
+    brandAssert(str_contains($signature, '07367 / 393 97 83') && substr_count($signature, PORTAL2_MAIL_FROM) === 1, 'Telefon und gemeinsamer Absender in der Signatur');
+}
 $bytes="Original\x00\xff";
 $message=['subject'=>'Synthetischer Test','toRecipients'=>[['emailAddress'=>['address'=>'test@example.invalid']]],'body'=>['contentType'=>'Text','content'=>"Guten Tag,\n<Freigabe> & Prüfung"],'attachments'=>[['name'=>'Original.pdf','contentBytes'=>base64_encode($bytes)]]];
 $once=svnetBrandMailMessage($message);$twice=svnetBrandMailMessage($once);

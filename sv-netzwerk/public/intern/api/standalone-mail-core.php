@@ -7,6 +7,15 @@ require_once __DIR__.'/svnet-branding.php';
 const PORTAL2_MAIL_FROM = 'info@sv-netzwerk.eu';
 const STANDALONE_MAIL_MAX_ATTACHMENTS = 70_000_000;
 
+function infoMailboxSignature(string $email): string
+{
+    $profile = $email === 'ws@sv-schuett.eu'
+        ? "Susanne Wächter\nAssistentin der Geschäftsleitung\nSV-Netzwerk"
+        : "Christian Wächter\nRegulierer und Bausachverständiger\nDIN EN ISO/IEC 17024 zertifiziert\nSV-Netzwerk";
+
+    return "Mit freundlichen Grüßen\n".$profile."\nTelefon 07367 / 393 97 83\n".PORTAL2_MAIL_FROM."\nhttps://www.sv-netzwerk.eu/";
+}
+
 function standaloneMailPassword(): ?string
 {
     $value = base64_decode(env('STANDALONE_SMTP_PASSWORD_B64'), true);

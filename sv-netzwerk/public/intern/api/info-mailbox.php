@@ -71,12 +71,7 @@ function infoMailboxRecipients(mixed $value): array
     return array_values(array_unique($addresses));
 }
 
-function infoMailboxSignature(string $sender): string
-{
-    return "Mit freundlichen Grüßen\n".$sender."\nSV-Netzwerk\n".PORTAL2_MAIL_FROM."\nhttps://www.sv-netzwerk.eu/";
-}
-
-function infoMailboxMessage(string $action, string $sender): array
+function infoMailboxMessage(string $action, string $signature): array
 {
     $to = infoMailboxRecipients($_POST['to'] ?? '');
     $cc = infoMailboxRecipients($_POST['cc'] ?? '');
@@ -97,7 +92,7 @@ function infoMailboxMessage(string $action, string $sender): array
     $folder = $action === 'send' ? 'sent' : 'drafts';
     if (!in_array($folder, $folders, true)) throw new RuntimeException('Der benötigte IONOS-Ordner ist nicht verfügbar.');
 
-    if ($action === 'send') $body .= "\n\n".infoMailboxSignature($sender);
+    if ($action === 'send') $body .= "\n\n".$signature;
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Die Nachricht konnte nicht vorbereitet werden.');
     try {
@@ -120,14 +115,14 @@ function infoMailboxMessage(string $action, string $sender): array
 
 $method = $_SERVER['REQUEST_METHOD'];
 $action = (string)($_GET['action'] ?? 'list');
+$signature = infoMailboxSignature($email);
 if ($method === 'POST' && (($_SERVER['HTTP_X_PORTAL_MAILBOX'] ?? '') !== '1' || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin')) {
     apiError(403, 'Die Anfrage muss aus dem Portal kommen.');
 }
 
 try {
     if ($method === 'POST' && in_array($action, ['send','draft'], true)) {
-        $sender = $email === 'ws@sv-schuett.eu' ? 'Susanne Wächter' : 'Christian Wächter';
-        apiJson(['ok'=>true] + infoMailboxMessage($action, $sender));
+        apiJson(['ok'=>true] + infoMailboxMessage($action, $signature));
     }
     if (!in_array($method, ['GET','POST'], true) || !in_array($action, $method === 'GET' ? ['list','read','attachment'] : ['seen','move','search','trash_preview','trash_empty'], true)) {
         apiError(405, 'Unbekannter Postfachvorgang.');
@@ -162,7 +157,7 @@ try {
         echo base64_decode($result['bytes'], true);
         exit;
     }
-    apiJson(['ok'=>true, 'signature'=>infoMailboxSignature($email === 'ws@sv-schuett.eu' ? 'Susanne Wächter' : 'Christian Wächter')] + $result);
+    apiJson(['ok'=>true, 'signature'=>$signature] + $result);
 } catch (RuntimeException $error) {
     apiError(502, $error->getMessage());
 } catch (Throwable) {
