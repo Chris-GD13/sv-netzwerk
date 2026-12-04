@@ -7,6 +7,7 @@ function infoMailboxWorker(): string
 import base64
 import email
 import email.policy
+import hashlib
 import imaplib
 import json
 import re
@@ -19,8 +20,8 @@ ADDRESS = 'info@sv-netzwerk.eu'
 LIMIT = 36_000_000
 HEADER_FIELDS = 'FROM TO CC REPLY-TO SUBJECT DATE MESSAGE-ID'
 FOLDER_NAMES = {
-    'inbox': {'inbox'}, 'sent': {'sent', 'sent items', 'gesendet', 'gesendete elemente'},
-    'drafts': {'drafts', 'entwürfe', 'entw&apw-rfe'},
+    'sent': {'sent', 'sent items', 'gesendet', 'gesendete elemente'},
+    'drafts': {'drafts', 'entwürfe'},
     'trash': {'trash', 'deleted items', 'papierkorb', 'gelöschte elemente'},
     'archive': {'archive', 'archiv'}
 }
@@ -34,30 +35,65 @@ def accepted(result):
 def quoted(value):
     return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
+def folder_label(name, delimiter):
+    def decode(match):
+        if not match[1]:
+            return '&'
+        try:
+            code = match[1].replace(',', '/')
+            return base64.b64decode(code + '=' * (-len(code) % 4), validate=True).decode('utf-16-be')
+        except (ValueError, UnicodeError):
+            return match[0]
+
+    segments = name.split(delimiter) if delimiter else [name]
+    if len(segments) > 1 and segments[0].lower() == 'inbox':
+        segments[0] = 'Posteingang'
+    return ' / '.join(re.sub(r'&([A-Za-z0-9+,]*)-', decode, part) for part in segments)
+
 def folders(conn):
-    result = {'inbox': 'INBOX'}
-    preferred = set()
+    records = {}
+    aliases = {}
     for raw in accepted(conn.list()):
-        match = re.fullmatch(rb'\(([^)]*)\) (?:NIL|"[^"]*") (.*)', raw or b'')
+        row = raw[0] if isinstance(raw, tuple) else raw
+        match = re.fullmatch(rb'\(([^)]*)\) (NIL|"(?:\\.|[^"\\])*") (.*)', row or b'')
         if not match:
             continue
-        flags, name = (part.decode('ascii', 'replace') for part in match.groups())
-        flags = flags.lower().split()
-        if '\\noselect' in flags:
+        flags = match[1].lower().split()
+        if b'\\noselect' in flags or b'\\nonexistent' in flags:
             continue
-        if name.startswith('"') and name.endswith('"'):
-            name = re.sub(r'\\(["\\])', r'\1', name[1:-1])
-        if not name or not name.isascii() or any(ord(char) < 32 for char in name):
+        delimiter = match[2][1:-1] if match[2] != b'NIL' else b''
+        delimiter = re.sub(rb'\\(["\\])', rb'\1', delimiter).decode('ascii', 'replace')
+        name = match[3]
+        if isinstance(raw, tuple) and re.fullmatch(rb'\{\d+\}', name):
+            name = raw[1]
+        elif name.startswith(b'"') and name.endswith(b'"'):
+            name = re.sub(rb'\\(["\\])', rb'\1', name[1:-1])
+        if not name or not name.isascii() or any(char < 32 or char == 127 for char in name):
             continue
+        path = name.decode('ascii')
+        if path.lower() == 'inbox':
+            continue
+        label = folder_label(path, delimiter)
+        records[path] = label
+        parts = path.split(delimiter) if delimiter else [path]
         for key, names in FOLDER_NAMES.items():
-            if key == 'inbox':
-                continue
-            if '\\' + key in flags:
-                result[key] = name
-                preferred.add(key)
-            elif key not in preferred and name.lower().split('.')[-1].split('/')[-1] in names:
-                result[key] = name
-    return result
+            priority = 2 if ('\\' + key).encode('ascii') in flags else 0
+            is_root = len(parts) == 1 or len(parts) == 2 and parts[0].lower() == 'inbox'
+            if not priority and is_root and folder_label(parts[-1], '').lower() in names:
+                priority = 1
+            if priority > aliases.get(key, (0, ''))[0]:
+                aliases[key] = (priority, path)
+
+    paths = {'inbox': 'INBOX'}
+    paths.update((key, path) for key, (_, path) in aliases.items())
+    labels = {}
+    assigned = set(paths.values())
+    for path, label in sorted(records.items(), key=lambda entry: entry[1].casefold()):
+        if path not in assigned:
+            key = 'f-' + hashlib.sha256(path.encode('ascii')).hexdigest()
+            paths[key] = path
+            labels[key] = label
+    return paths, labels
 
 def select(conn, folder, readonly=True):
     accepted(conn.select(quoted(folder), readonly=readonly))
@@ -145,7 +181,7 @@ def attachments(message):
             and (part.get_filename() or part.get_content_disposition() == 'attachment')]
 
 def execute(conn, req):
-    available = folders(conn)
+    available, labels = folders(conn)
     action = req['action']
     if action == 'append':
         folder = req['folder']
@@ -156,7 +192,10 @@ def execute(conn, req):
         return {}
     if action == 'folders':
         return {'folders': list(available)}
-    folder = available.get(req['folder'])
+    key = req['folder']
+    if action == 'list' and key not in available:
+        key = 'inbox'
+    folder = available.get(key)
     if not folder:
         raise ValueError('Dieser IONOS-Ordner ist nicht verfügbar.')
     writable = action in ('seen', 'move')
@@ -164,7 +203,7 @@ def execute(conn, req):
     if action == 'list':
         result = accepted(conn.uid('SEARCH', None, 'UNDELETED'))
         uids = (result[0] or b'').split()
-        page = req['page']
+        page = req['page'] if key == req['folder'] else 0
         end = max(0, len(uids) - page * 35)
         visible = uids[max(0, end - 35):end]
         messages = []
@@ -173,7 +212,8 @@ def execute(conn, req):
             data = accepted(conn.uid('FETCH', b','.join(visible), fields))
             messages = [metadata(decode_message(raw), uid, seen) for uid, seen, raw in records(data)]
             messages.sort(key=lambda item: int(item['uid']), reverse=True)
-        return {'folders': list(available), 'messages': messages, 'validity': validity, 'more': end > 35}
+        return {'folders': list(available), 'folderLabels': labels, 'folder': key, 'page': page,
+                'messages': messages, 'validity': validity, 'more': end > 35}
     if req['validity'] != validity:
         raise ValueError('Der Ordner wurde neu aufgebaut. Bitte die Nachrichtenliste aktualisieren.')
     uid = req['uid']

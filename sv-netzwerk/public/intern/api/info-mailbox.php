@@ -46,7 +46,7 @@ function infoMailboxCall(array $payload): array
 
 function infoMailboxFolder(mixed $value): string
 {
-    if (!is_string($value) || !in_array($value, ['inbox','sent','drafts','trash','archive'], true)) apiError(400, 'Unbekannter Postfachordner.');
+    if (!is_string($value) || !preg_match('/^(?:inbox|sent|drafts|trash|archive|f-[a-f0-9]{64})$/D', $value)) apiError(400, 'Unbekannter Postfachordner.');
     return $value;
 }
 

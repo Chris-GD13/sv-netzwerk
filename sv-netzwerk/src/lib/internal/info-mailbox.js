@@ -1,7 +1,8 @@
 const api = '/intern/api/info-mailbox.php';
 const byId = (id) => document.getElementById('mail-' + id);
 const folderNames = { inbox: 'Posteingang', sent: 'Gesendet', drafts: 'Entwürfe', archive: 'Archiv', trash: 'Papierkorb' };
-const state = { folder: 'inbox', page: 0, validity: '', folders: [], selected: null, request: 0, selection: 0 };
+const state = { folder: 'inbox', page: 0, validity: '', folders: [], folderLabels: {}, selected: null, request: 0, selection: 0 };
+const folderLabel = (folder) => state.folderLabels[folder] ?? folderNames[folder];
 const controls = byId('controls');
 const panel = byId('workspace');
 const status = byId('status');
@@ -51,7 +52,7 @@ function showSelection(message) {
   byId('reply').textContent = state.folder === 'drafts' ? 'Entwurf öffnen' : 'Antworten';
   byId('reply').disabled = state.folder !== 'drafts' && !message.reply;
   byId('forward').hidden = state.folder === 'drafts';
-  byId('move').replaceChildren(new Option('Ordner wählen', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderNames[folder], folder)));
+  byId('move').replaceChildren(new Option('Ordner wählen', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderLabel(folder), folder)));
   byId('attachments').replaceChildren(...message.attachments.map(({ index, name }) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
@@ -74,11 +75,24 @@ async function load(reset = false) {
   try {
     const data = await request('list', { folder: state.folder, page: state.page });
     if (ticket !== state.request) return;
+    if (data.folder && data.folder !== state.folder) {
+      state.folder = data.folder;
+      state.selection++;
+      state.selected = null;
+      showSelection(null);
+    }
+    state.page = data.page ?? state.page;
     state.folders = data.folders;
+    state.folderLabels = data.folderLabels || {};
     state.signature = data.signature;
+    if (state.selected && state.validity !== data.validity) {
+      state.selection++;
+      state.selected = null;
+      showSelection(null);
+    }
     state.validity = data.validity;
     controls.hidden = panel.hidden = false;
-    byId('folders').replaceChildren(...data.folders.map((folder) => new Option(folderNames[folder], folder, false, folder === state.folder)));
+    byId('folders').replaceChildren(...data.folders.map((folder) => new Option(folderLabel(folder), folder, false, folder === state.folder)));
     list.replaceChildren(...data.messages.map((message) => {
       const row = document.createElement('li');
       const button = document.createElement('button');
@@ -95,6 +109,7 @@ async function load(reset = false) {
       row.append(button);
       return row;
     }));
+    if (state.selected) showSelection(state.selected);
     byId('prev').disabled = state.page === 0;
     byId('next').disabled = !data.more;
     status.textContent = data.messages.length ? '' : 'In diesem Ordner liegen keine Nachrichten.';
