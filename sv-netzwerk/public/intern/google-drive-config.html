@@ -63,9 +63,15 @@
         form.hidden = !data.can_configure || data.client_configured;
         replaceClient.hidden = !data.can_configure || !data.client_configured;
         authorize.hidden = !data.can_configure || !data.oauth_configured || data.connected;
+        const problems = {
+          configuration: 'Für Google Drive fehlen noch die Zugangsdaten.',
+          authorization: 'Die Zugangsdaten sind gespeichert. Google Drive muss erneut autorisiert werden.',
+          client_rejected: 'Google lehnt den hinterlegten OAuth-Client ab.',
+          drive_api_disabled: 'Die Google Drive API ist im hinterlegten Google-Cloud-Projekt deaktiviert.',
+          unavailable: 'Google Drive antwortet nicht erfolgreich. Prüfe den Status erneut.',
+        };
         if (data.connected) setState('Google Drive ist verbunden. Der Zugriff wurde geprüft.', 'ok');
-        else if (data.client_configured) setState('Die Zugangsdaten sind gespeichert. Google Drive muss erneut autorisiert werden.', 'error');
-        else setState('Für Google Drive fehlen noch die Zugangsdaten.', 'error');
+        else setState(problems[data.problem] || 'Die Google-Verbindung konnte nicht geprüft werden.', 'error');
       } catch (error) {
         setState(error.message, 'error');
       }

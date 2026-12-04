@@ -113,9 +113,15 @@ const cardLinks = page.kind === 'cases' ? [['Neuen Fall anlegen', '/intern/porta
         const data = await p2Api('/intern/api/google-drive-oauth.php?action=status&verify=1');
         document.getElementById('p2-drive-manage').hidden = !data.can_configure;
         driveStatus.className = data.connected ? 'p2-message' : 'p2-message is-error';
+        const problems = {
+          configuration: 'Für Google Drive fehlen noch die Zugangsdaten.',
+          authorization: 'Die Zugangsdaten sind gespeichert. Google Drive muss erneut autorisiert werden.',
+          client_rejected: 'Google lehnt den hinterlegten OAuth-Client ab.',
+          drive_api_disabled: 'Die Google Drive API ist im hinterlegten Google-Cloud-Projekt deaktiviert.',
+          unavailable: 'Google Drive antwortet nicht erfolgreich. Prüfe den Status erneut.',
+        };
         driveStatus.textContent = data.connected ? 'Der gemeinsame Zugriff auf Google Drive wurde geprüft.'
-          : data.client_configured ? 'Die Zugangsdaten sind gespeichert. Google Drive muss erneut autorisiert werden.'
-          : 'Für Google Drive fehlen noch die Zugangsdaten.';
+          : problems[data.problem] || 'Die Google-Verbindung konnte nicht geprüft werden.';
       } catch (error) {
         driveStatus.className = 'p2-message is-error';
         driveStatus.textContent = error instanceof Error ? error.message : 'Google-Drive-Status konnte nicht geladen werden.';

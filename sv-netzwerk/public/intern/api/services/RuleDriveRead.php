@@ -5,6 +5,16 @@ function svRuleB64url(string $data): string { return rtrim(strtr(base64_encode($
 function svRuleSetting(string $key,string $default=''):string{
     try{$stmt=db()->prepare('SELECT setting_value FROM app_settings WHERE setting_key=:k LIMIT 1');$stmt->execute([':k'=>$key]);$value=$stmt->fetchColumn();return$value===false?$default:(string)$value;}catch(Throwable){return$default;}
 }
+function svRuleConfigured(string $key, string $fallback = ''): string {
+    $value = trim(env($key, ''));
+    return $value !== '' ? $value : trim($fallback);
+}
+function svRuleRefreshToken(): string {
+    // A successful Portal OAuth callback supersedes an older deployment token.
+    $saved = trim(svRuleSetting('google_drive_refresh_token'));
+    if ($saved !== '' && svRuleSetting('google_drive_connected_at') !== '') return $saved;
+    return svRuleConfigured('GOOGLE_DRIVE_REFRESH_TOKEN', $saved);
+}
 function svRuleHttp(string $method,string $url,array $headers=[],?string $body=null,bool $auth=true): array {
     $host=parse_url($url,PHP_URL_HOST);$path=parse_url($url,PHP_URL_PATH);
     if(!(($host==='www.googleapis.com'&&$method==='GET'&&($path==='/drive/v3/files'||str_starts_with($path,'/drive/v3/files/')))||($host==='oauth2.googleapis.com'&&$method==='POST'&&$path==='/token')))throw new RuntimeException('RULE_NETWORK_TARGET_FORBIDDEN');
@@ -26,9 +36,16 @@ function svRuleToken(): string {
             }
         }
     }
-    $clientId=envConfigured('GOOGLE_DRIVE_CLIENT_ID',svRuleSetting('google_drive_client_id'));$clientSecret=envConfigured('GOOGLE_DRIVE_CLIENT_SECRET',svRuleSetting('google_drive_client_secret'));$refresh=envConfigured('GOOGLE_DRIVE_REFRESH_TOKEN',svRuleSetting('google_drive_refresh_token'));
+    $clientId=svRuleConfigured('GOOGLE_DRIVE_CLIENT_ID',svRuleSetting('google_drive_client_id'));$clientSecret=svRuleConfigured('GOOGLE_DRIVE_CLIENT_SECRET',svRuleSetting('google_drive_client_secret'));$refresh=svRuleRefreshToken();
     if($clientId!==''&&$clientSecret!==''&&$refresh!==''){
-        $r=svRuleHttp('POST','https://oauth2.googleapis.com/token',['Content-Type: application/x-www-form-urlencoded'],http_build_query(['client_id'=>$clientId,'client_secret'=>$clientSecret,'refresh_token'=>$refresh,'grant_type'=>'refresh_token']),false);$j=json_decode($r['body'],true);if($r['status']===200&&!empty($j['access_token']))return $token=(string)$j['access_token'];
+        $r=svRuleHttp('POST','https://oauth2.googleapis.com/token',['Content-Type: application/x-www-form-urlencoded'],http_build_query(['client_id'=>$clientId,'client_secret'=>$clientSecret,'refresh_token'=>$refresh,'grant_type'=>'refresh_token']),false);
+        $j=json_decode($r['body'],true);
+        if($r['status']===200&&!empty($j['access_token']))return $token=(string)$j['access_token'];
+        throw new RuntimeException(match ($j['error'] ?? '') {
+            'invalid_grant' => 'RULE_DRIVE_NOT_CONNECTED',
+            'invalid_client', 'unauthorized_client' => 'RULE_DRIVE_CLIENT_REJECTED',
+            default => 'RULE_DRIVE_UNAVAILABLE',
+        });
     }
     throw new RuntimeException('RULE_DRIVE_NOT_CONNECTED');
 }

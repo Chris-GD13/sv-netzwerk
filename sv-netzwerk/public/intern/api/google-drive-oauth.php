@@ -46,7 +46,7 @@ function gdOauthConfigured(string $key, string $fallback = ''): string {
 }
 function gdOauthClientId(): string { return gdOauthConfigured('GOOGLE_DRIVE_CLIENT_ID', gdSettingGet('google_drive_client_id')); }
 function gdOauthClientSecret(): string { return gdOauthConfigured('GOOGLE_DRIVE_CLIENT_SECRET', gdSettingGet('google_drive_client_secret')); }
-function gdOauthRefreshToken(): string { return gdOauthConfigured('GOOGLE_DRIVE_REFRESH_TOKEN', gdSettingGet('google_drive_refresh_token')); }
+function gdOauthRefreshToken(): string { return svRuleRefreshToken(); }
 function gdOauthServiceAccountConfigured(): bool {
     $raw = trim(env('GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON', ''));
     if ($raw === '') return false;
@@ -158,7 +158,7 @@ if($action==='callback'){
     if(!empty($data['refresh_token'])) gdSettingSet('google_drive_refresh_token',(string)$data['refresh_token'],$user);
     if(gdOauthRefreshToken()==='') apiError(503,'Google hat keinen dauerhaften Refresh-Token geliefert. Bitte Verbindung erneut herstellen.');
     gdSettingSet('google_drive_connected_at',gmdate('c'),$user);
-    header('Location: /intern/versicherungsfaelle/?google_drive=connected',true,302);exit;
+    header('Location: /intern/portal2/google-drive/?google_drive=authorized',true,302);exit;
 }
 
 $user = requireAuth();
@@ -170,12 +170,29 @@ switch($action){
             $serviceAccount = gdOauthServiceAccountConfigured();
             $authorized = ($oauthConfigured && gdOauthRefreshToken() !== '') || $serviceAccount;
             $reachable = null;
+            $problem = $authorized ? null : ($oauthConfigured || $serviceAccount ? 'authorization' : 'configuration');
             if ($authorized && ($_GET['verify'] ?? '') === '1') {
                 try {
                     $probe = svRuleHttp('GET', 'https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files%28id%29');
                     $reachable = $probe['status'] === 200;
-                } catch (Throwable) {
+                    if (!$reachable) {
+                        $googleError = json_decode($probe['body'], true);
+                        $reason = $googleError['error']['errors'][0]['reason'] ?? '';
+                        $details = array_column($googleError['error']['details'] ?? [], 'reason');
+                        $problem = match (true) {
+                            $probe['status'] === 401, $reason === 'insufficientPermissions', in_array('ACCESS_TOKEN_SCOPE_INSUFFICIENT', $details, true) => 'authorization',
+                            $reason === 'accessNotConfigured', in_array('SERVICE_DISABLED', $details, true) => 'drive_api_disabled',
+                            default => 'unavailable',
+                        };
+                    }
+                } catch (Throwable $e) {
                     $reachable = false;
+                    $problem = match ($e->getMessage()) {
+                        'RULE_DRIVE_NOT_CONNECTED' => 'authorization',
+                        'RULE_DRIVE_CLIENT_REJECTED' => 'client_rejected',
+                        default => 'unavailable',
+                    };
+                    if ($problem === 'unavailable') error_log('[google-drive-oauth] probe failed '.get_class($e).': '.$e->getMessage());
                 }
             }
             apiJson([
@@ -184,6 +201,8 @@ switch($action){
                 'oauth_configured'=>$oauthConfigured,
                 'connected'=>$authorized && $reachable !== false,
                 'reachable'=>$reachable,
+                'problem'=>$problem,
+                'authorized_at'=>($user['role']??'')==='administrator' ? (gdSettingGet('google_drive_connected_at') ?: null) : null,
                 'redirect_uri'=>gdOauthRedirectUri(),
                 'can_configure'=>(($user['role']??'')==='administrator'),
             ]);

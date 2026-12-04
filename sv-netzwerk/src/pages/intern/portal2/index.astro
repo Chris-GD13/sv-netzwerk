@@ -13,7 +13,7 @@ import Portal2Layout from '../../../layouts/Portal2Layout.astro';
   </section>
 
   <section class="p2-status-grid" aria-label="Systemstatus">
-    <div class="p2-status"><span class="p2-status__dot" data-state="pending"></span><strong id="p2-drive-status">Google Drive wird geprüft …</strong><small>Fallakten und Vorlagen</small></div>
+    <div class="p2-status"><span class="p2-status__dot" data-state="pending"></span><strong id="p2-drive-status">Google Drive wird geprüft …</strong><small>Gemeinsame Google-Verbindung</small></div>
     <div class="p2-status"><span class="p2-status__dot" data-state="pending"></span><strong id="p2-claims-status">Importstand wird geprüft …</strong><small>ClaimsForce und Rekon</small></div>
     <div class="p2-status"><span class="p2-status__dot" data-state="pending"></span><strong id="p2-case-status">Arbeitsstand wird geladen …</strong><small>Zuletzt bearbeitete Fälle</small></div>
   </section>
@@ -57,22 +57,34 @@ import Portal2Layout from '../../../layouts/Portal2Layout.astro';
     const getJson = async (url) => {
       const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data || data.ok === false) throw new Error(data?.error || ('HTTP ' + response.status));
+      if (!response.ok || !data || data.ok === false) {
+        const error = new Error(data?.error || ('HTTP ' + response.status));
+        error.status = response.status;
+        throw error;
+      }
       return data;
     };
     Promise.allSettled([
-      getJson('/intern/api/google-drive-sync.php?action=status'),
+      getJson('/intern/api/google-drive-oauth.php?action=status&verify=1'),
       getJson('/intern/api/claimsforce-queue.php?action=summary'),
       getJson('/intern/api/google-drive-sync.php?action=recent_cases'),
     ]).then(([drive, imports, cases]) => {
-      setStatus('#p2-drive-status', drive.status === 'fulfilled' ? 'ok' : 'bad', drive.status === 'fulfilled' ? 'Google Drive erreichbar' : 'Google Drive nicht erreichbar');
+      if (drive.status === 'fulfilled' && drive.value.connected) {
+        setStatus('#p2-drive-status', 'ok', 'Google Drive erreichbar');
+      } else {
+        const needsAuthorization = drive.status === 'fulfilled' && drive.value.problem === 'authorization';
+        setStatus('#p2-drive-status', 'bad', needsAuthorization ? 'Google Drive autorisieren' : 'Google Drive nicht erreichbar');
+      }
       if (imports.status === 'fulfilled') {
         const count = Array.isArray(imports.value.items)
           ? imports.value.items.filter(item => item && item.source_job_id !== null && item.source_job_id !== undefined).length
           : 0;
         setStatus('#p2-claims-status', 'ok', count ? count + ' Importstände vorhanden' : 'Importstand bereit');
+      } else if (imports.reason.status === 409) {
+        setStatus('#p2-claims-status', 'pending', 'ClaimsForce-Profil für dieses Konto fehlt');
       } else setStatus('#p2-claims-status', 'bad', 'Importstand nicht erreichbar');
       if (cases.status === 'fulfilled') setStatus('#p2-case-status', 'ok', 'Arbeitsstand verfügbar');
+      else if (cases.reason.status === 409) setStatus('#p2-case-status', 'pending', 'Bearbeiterprofil für dieses Konto fehlt');
       else setStatus('#p2-case-status', 'bad', 'Arbeitsstand nicht erreichbar');
     });
   </script>

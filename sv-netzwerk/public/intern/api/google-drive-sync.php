@@ -13,6 +13,7 @@ require_once __DIR__ . '/notes-import-core.php';
 require_once __DIR__ . '/case-identity.php';
 require_once __DIR__ . '/kuss-core.php';
 require_once __DIR__ . '/kuss-import-core.php';
+require_once __DIR__ . '/services/RuleDriveRead.php';
 commonHeaders();
 $user = requireAuth();
 if (!in_array($user['role'], ['administrator','projektleiter','pruefer','sachverstaendiger'], true)) {
@@ -125,7 +126,7 @@ function gdAccessToken(): string {
     }
     $clientId=gdOauthConfigured('GOOGLE_DRIVE_CLIENT_ID',gdSettingGet('google_drive_client_id'));
     $clientSecret=gdOauthConfigured('GOOGLE_DRIVE_CLIENT_SECRET',gdSettingGet('google_drive_client_secret'));
-    $refreshToken=gdOauthConfigured('GOOGLE_DRIVE_REFRESH_TOKEN',gdSettingGet('google_drive_refresh_token'));
+    $refreshToken=svRuleRefreshToken();
     if ($clientId!=='' && $clientSecret!=='' && $refreshToken!=='') {
         $resp=gdHttp('POST','https://oauth2.googleapis.com/token',['Content-Type: application/x-www-form-urlencoded'],http_build_query(['client_id'=>$clientId,'client_secret'=>$clientSecret,'refresh_token'=>$refreshToken,'grant_type'=>'refresh_token']),false);
         $body=json_decode($resp['body'],true);
