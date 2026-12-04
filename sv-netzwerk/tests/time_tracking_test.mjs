@@ -11,7 +11,8 @@ const layout = fs.readFileSync(path.join(root, 'src/layouts/InternalLayout.astro
 assert.match(layout, /\/intern\/zeiterfassung\//);
 for (const label of ['Einbuchen', 'Pause', 'Ausbuchen', 'Aktueller Monat kumuliert', 'Jahreswerte', 'Überstunden / Saldo', 'Zeitausgleich', 'Auszahlung', 'Urlaubsübersicht', 'Resturlaub', 'Stundenlohn', 'Vereinbarte Wochenstunden', 'Abwesenheit nachtragen', 'Abwesenheiten</summary>', 'Meine und freigegebene Buchungen</summary>', 'Urlaub genommen', 'Krankheit', 'Auszahlung laufender Monat', 'Daten für Lexware/Buchhaltung', 'Bearbeiten', 'Löschen']) assert.ok(page.includes(label), `missing label: ${label}`);
 assert.match(page, /tt-entitlement-enabled/);
-for (const action of ['clock_in', 'pause_toggle', 'clock_out', 'lexware_export', 'leave_submit', 'leave_admin_save', 'leave_admin_update', 'leave_admin_delete', 'leave_decide', 'save_leave_entitlement', 'save_entry', 'import_timemoto']) assert.match(api, new RegExp(`action === '${action}'`));
+for (const action of ['clock_in', 'pause_toggle', 'clock_out', 'leave_submit', 'leave_admin_save', 'leave_admin_update', 'leave_admin_delete', 'leave_decide', 'save_leave_entitlement', 'save_entry', 'import_timemoto']) assert.match(api, new RegExp(`action === '${action}'`));
+assert.match(api, /in_array\(\$action, \['lexware_export', 'datev_export'\], true\)/);
 assert.match(api, /ttIdentity/);
 assert.match(api, /can_approve_leave/);
 assert.match(api, /timemoto_import/);
@@ -39,10 +40,22 @@ assert.match(page, /Nicht abgefeierte Stunden verfallen nicht/);
 assert.match(page, /Überstunden \(Tage\)/);
 assert.match(page, /overtimeDaysOf/);
 assert.match(page, /Math\.round\(days\*2\)\/2/);
-assert.match(page, /Überstunden-Saldo nach Zeitausgleich \(Stunden\)/);
+assert.match(page, /Überstunden-Saldo nach Zeitausgleich \(Stunden:Minuten\)/);
 assert.match(page, /class="tt-columns tt-admin-grid"/);
 assert.ok(page.indexOf('id="tt-entitlement-form"') > page.indexOf('id="tt-entry-form"'), 'Admin-Formulare bleiben gemeinsam angeordnet');
 assert.match(layout, /href="\/intern\/zeiterfassung\/"\].*order: -10/s);
 assert.ok(page.indexOf('id="tt-entries"') > page.indexOf('id="tt-admin"'), 'Buchungsliste bleibt am Ende der Ansicht');
 assert.match(api, /leave_admin_create/);
+for (const relativePath of ['src/pages/intern/zeiterfassung/index.astro', 'src/pages/intern/portal2/zeiterfassung/index.astro']) {
+  const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
+  const formatterSource = source.slice(source.indexOf('  const fmtMinutes='), source.indexOf('  const fmtDays='));
+  const { fmtBalance, parseBalance } = new Function(formatterSource + 'return { fmtBalance, parseBalance };')();
+  assert.equal(fmtBalance(35 * 60 + 28), '35:30');
+  assert.equal(fmtBalance(parseBalance('35,28')), '35:15');
+  assert.equal(fmtBalance(-17), '-0:15');
+  assert.equal(fmtBalance(-2), '0:00');
+  assert.equal(parseBalance('35:17'), 2117);
+  assert.equal(parseBalance('35,5'), 2130);
+  assert.throws(() => parseBalance('35:60'));
+}
 console.log('time_tracking_test: passed');
