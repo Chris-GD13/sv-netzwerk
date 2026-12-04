@@ -1,0 +1,241 @@
+const api = '/intern/api/info-mailbox.php';
+const byId = (id) => document.getElementById('mail-' + id);
+const folderNames = { inbox: 'Posteingang', sent: 'Gesendet', drafts: 'Entwürfe', archive: 'Archiv', trash: 'Papierkorb' };
+const state = { folder: 'inbox', page: 0, validity: '', folders: [], selected: null, request: 0, selection: 0 };
+const controls = byId('controls');
+const panel = byId('workspace');
+const status = byId('status');
+const list = byId('list');
+const reader = byId('message');
+const dialog = byId('composer');
+const form = byId('form');
+const composeStatus = byId('compose-status');
+const keepFiles = byId('keep-files');
+const fields = Object.fromEntries([...form.querySelectorAll('[name]')].map((element) => [element.name, element]));
+let composer = null;
+let submitting = false;
+
+function url(action, options = {}) {
+  const value = new URL(api, window.location.origin);
+  value.search = new URLSearchParams({ action, ...options }).toString();
+  return value;
+}
+
+async function request(action, options = {}, init = {}) {
+  const response = await fetch(url(action, options), { cache: 'no-store', ...init });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || result.message || 'Die Anfrage ist fehlgeschlagen.');
+  return result;
+}
+
+const post = (body) => ({ method: 'POST', headers: { 'X-Portal-Mailbox': '1' }, body });
+const locate = (uid, folder = state.folder, validity = state.validity) => ({ folder, validity, uid });
+
+function dateLabel(value) {
+  const timestamp = new Date(value);
+  return Number.isNaN(timestamp.getTime()) ? '' : Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp);
+}
+
+function showSelection(message) {
+  if (!message) {
+    reader.hidden = true;
+    byId('hint').hidden = false;
+    return;
+  }
+  reader.hidden = false;
+  byId('hint').hidden = true;
+  byId('subject').textContent = message.subject || '(Ohne Betreff)';
+  byId('details').textContent = [message.sender, dateLabel(message.date), message.to && 'An ' + message.to].filter(Boolean).join(' · ');
+  byId('body').textContent = message.body || '';
+  byId('seen').textContent = message.seen ? 'Als ungelesen markieren' : 'Als gelesen markieren';
+  byId('reply').textContent = state.folder === 'drafts' ? 'Entwurf öffnen' : 'Antworten';
+  byId('reply').disabled = state.folder !== 'drafts' && !message.reply;
+  byId('forward').hidden = state.folder === 'drafts';
+  byId('move').replaceChildren(new Option('Ordner wählen', ''), ...state.folders.filter((folder) => folder !== state.folder).map((folder) => new Option(folderNames[folder], folder)));
+  byId('attachments').replaceChildren(...message.attachments.map(({ index, name }) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.textContent = name;
+    link.href = url('attachment', { ...locate(message.uid), index }).href;
+    link.download = '';
+    item.append(link);
+    return item;
+  }));
+}
+
+async function load(reset = false) {
+  const ticket = ++state.request;
+  if (reset) {
+    state.selection++;
+    state.selected = null;
+    showSelection(null);
+  }
+  status.textContent = 'Postfach wird geladen …';
+  try {
+    const data = await request('list', { folder: state.folder, page: state.page });
+    if (ticket !== state.request) return;
+    state.folders = data.folders;
+    state.signature = data.signature;
+    state.validity = data.validity;
+    controls.hidden = panel.hidden = false;
+    byId('folders').replaceChildren(...data.folders.map((folder) => new Option(folderNames[folder], folder, false, folder === state.folder)));
+    list.replaceChildren(...data.messages.map((message) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.uid = message.uid;
+      button.toggleAttribute('data-unread', !message.seen);
+      button.setAttribute('aria-current', String(state.selected?.uid === message.uid));
+      const subject = document.createElement('strong');
+      subject.textContent = message.subject || '(Ohne Betreff)';
+      const details = document.createElement('span');
+      details.textContent = [state.folder === 'sent' ? message.to : message.sender, dateLabel(message.date)].filter(Boolean).join(' · ');
+      button.append(subject, details);
+      button.addEventListener('click', () => openMessage(message.uid));
+      row.append(button);
+      return row;
+    }));
+    byId('prev').disabled = state.page === 0;
+    byId('next').disabled = !data.more;
+    status.textContent = data.messages.length ? '' : 'In diesem Ordner liegen keine Nachrichten.';
+  } catch (error) {
+    if (ticket === state.request) status.textContent = error.message;
+  }
+}
+
+async function openMessage(uid) {
+  const ticket = ++state.selection;
+  const target = locate(uid);
+  status.textContent = 'Nachricht wird geladen …';
+  try {
+    const data = await request('read', target);
+    if (ticket !== state.selection) return;
+    state.selected = data.message;
+    status.textContent = '';
+    showSelection(data.message);
+    for (const button of list.querySelectorAll('button[data-uid]')) button.setAttribute('aria-current', String(button.dataset.uid === uid));
+    if (!data.message.seen) await markSeen(true);
+  } catch (error) {
+    if (ticket === state.selection) status.textContent = error.message;
+  }
+}
+
+async function markSeen(seen) {
+  const message = state.selected;
+  if (!message) return;
+  try {
+    await request('seen', { ...locate(message.uid), seen: seen ? '1' : '0' }, post());
+    if (message !== state.selected) return;
+    message.seen = seen;
+    list.querySelector('button[data-uid="' + message.uid + '"]')?.toggleAttribute('data-unread', !seen);
+    byId('seen').textContent = seen ? 'Als ungelesen markieren' : 'Als gelesen markieren';
+  } catch (error) {
+    if (message === state.selected) status.textContent = error.message;
+  }
+}
+
+function compose(mode) {
+  const original = mode === 'new' ? null : state.selected;
+  if (mode !== 'new' && !original) return;
+  form.reset();
+  composeStatus.textContent = '';
+  composer = {
+    mode,
+    original,
+    target: original && locate(original.uid),
+    thread: mode === 'reply' ? original.messageId : '',
+  };
+  byId('compose-title').textContent = { new: 'Neue E-Mail', reply: 'Antworten', forward: 'Weiterleiten', edit: 'Entwurf öffnen' }[mode];
+  const prefix = mode === 'reply' ? 'Re: ' : 'WG: ';
+  if (original) {
+    fields.to.value = mode === 'reply' ? original.reply : mode === 'edit' ? original.recipients.join(', ') : '';
+    fields.cc.value = mode === 'edit' ? original.copies.join(', ') : '';
+    fields.subject.value = mode === 'edit' || /^(re|aw|wg|fw|fwd):\s/i.test(original.subject) ? original.subject : prefix + original.subject;
+    fields.body.value = mode === 'edit' ? original.body : '\n\n' + (original.sender ? original.sender + ' schrieb:\n' : '') + original.body.split('\n').map((line) => '> ' + line).join('\n');
+  }
+  keepFiles.hidden = !original?.attachments.length || !['forward', 'edit'].includes(mode);
+  byId('preview').open = false;
+  updatePreview();
+  dialog.showModal();
+  (mode === 'reply' ? fields.body : fields.to).focus();
+}
+
+function updatePreview() {
+  byId('preview-body').textContent = [fields.body.value.trim(), state.signature].filter(Boolean).join('\n\n');
+}
+
+fields.body.addEventListener('input', updatePreview);
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (submitting) return;
+  const action = event.submitter?.value || 'send';
+  if (action === 'send' && (!fields.to.value.trim() || !fields.subject.value.trim() || !fields.body.value.trim())) {
+    composeStatus.textContent = 'Bitte Empfänger, Betreff und Nachricht eingeben.';
+    return;
+  }
+  submitting = true;
+  const snapshot = composer;
+  const buttons = [...form.querySelectorAll('button')];
+  buttons.forEach((button) => { button.disabled = true; });
+  composeStatus.textContent = action === 'send' ? 'Nachricht wird versendet …' : 'Entwurf wird gespeichert …';
+  try {
+    const values = new FormData(form);
+    const files = values.getAll('files').filter((file) => file.size > 0);
+    values.delete('files');
+    values.set('thread', /^<[^<>\s]+>$/.test(snapshot.thread) ? snapshot.thread : '');
+    if (!keepFiles.hidden && keepFiles.querySelector('input').checked) {
+      for (const attachment of snapshot.original.attachments) {
+        const response = await fetch(url('attachment', { ...snapshot.target, index: attachment.index }), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Ein Anhang der ursprünglichen Nachricht konnte nicht übernommen werden.');
+        const contents = await response.blob();
+        files.push(new File([contents], attachment.name));
+      }
+    }
+    if (files.length > 20 || files.reduce((total, file) => total + file.size, 0) > 10_000_000) {
+      throw new Error('Bitte höchstens 20 Anhänge mit zusammen 10 MB auswählen.');
+    }
+    files.forEach((file, index) => values.set('attachment_' + index, file));
+    const result = await request(action, {}, post(values));
+    dialog.close();
+    if (snapshot.mode === 'edit' && state.folders.includes('trash')) {
+      try {
+        await request('move', { ...snapshot.target, target: 'trash' }, post());
+      } catch {
+        result.warning = (result.warning ? result.warning + ' ' : '') + 'Der bisherige Entwurf liegt weiterhin im Ordner „Entwürfe“.';
+      }
+    }
+    await load(snapshot.mode === 'edit');
+    status.textContent = result.warning || (result.sent ? 'Nachricht versendet.' : 'Entwurf gespeichert.');
+  } catch (error) {
+    composeStatus.textContent = error.message;
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+    submitting = false;
+  }
+});
+
+dialog.addEventListener('cancel', (event) => { if (submitting) event.preventDefault(); });
+byId('close').addEventListener('click', () => dialog.close());
+byId('new').addEventListener('click', () => compose('new'));
+byId('reply').addEventListener('click', () => compose(state.folder === 'drafts' ? 'edit' : 'reply'));
+byId('forward').addEventListener('click', () => compose('forward'));
+byId('seen').addEventListener('click', () => state.selected && markSeen(!state.selected.seen));
+byId('refresh').addEventListener('click', () => load());
+byId('folders').addEventListener('change', (event) => { state.folder = event.target.value; state.page = 0; load(true); });
+byId('prev').addEventListener('click', () => { state.page--; load(true); });
+byId('next').addEventListener('click', () => { state.page++; load(true); });
+byId('move').addEventListener('change', async (event) => {
+  const target = event.target.value;
+  if (!target || !state.selected) return;
+  try {
+    await request('move', { ...locate(state.selected.uid), target }, post());
+    await load(true);
+    status.textContent = 'Nachricht verschoben.';
+  } catch (error) {
+    event.target.value = '';
+    status.textContent = error.message;
+  }
+});
+
+load();

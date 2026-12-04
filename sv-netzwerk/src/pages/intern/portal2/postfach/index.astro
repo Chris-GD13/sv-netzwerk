@@ -1,0 +1,95 @@
+---
+import Portal2Layout from '../../../../layouts/Portal2Layout.astro';
+import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
+---
+<Portal2Layout title="Info-Postfach | Portal 2.0" description="Gemeinsames Postfach für info@sv-netzwerk.eu.">
+  <header class="mail-heading">
+    <div><h1>Info-Postfach</h1><p>info@sv-netzwerk.eu</p></div>
+    <div class="mail-actions" id="mail-controls" hidden>
+      <button type="button" class="primary" id="mail-new">Neue E-Mail</button>
+      <button type="button" id="mail-refresh">Aktualisieren</button>
+      <a href="https://mail.ionos.de/" target="_blank" rel="noopener noreferrer">Abwesenheitsnotiz in IONOS ↗</a>
+    </div>
+  </header>
+  <p id="mail-status" role="status" aria-live="polite"></p>
+  <section class="mail-workspace" id="mail-workspace" hidden>
+    <aside class="mail-list-panel">
+      <label>Ordner<select id="mail-folders"></select></label>
+      <ul id="mail-list" aria-label="Nachrichten"></ul>
+      <div class="mail-actions">
+        <button type="button" id="mail-prev" disabled>Zurück</button>
+        <button type="button" id="mail-next" disabled>Weiter</button>
+      </div>
+    </aside>
+    <article class="mail-reader">
+      <p id="mail-hint">Wähle eine Nachricht aus dem Postfach.</p>
+      <div id="mail-message" hidden>
+        <header><h2 id="mail-subject"></h2><p id="mail-details"></p></header>
+        <div class="mail-actions">
+          <button type="button" id="mail-reply">Antworten</button>
+          <button type="button" id="mail-forward">Weiterleiten</button>
+          <button type="button" id="mail-seen"></button>
+          <label>Verschieben nach<select id="mail-move"></select></label>
+        </div>
+        <div id="mail-body"></div>
+        <ul id="mail-attachments" aria-label="Anhänge"></ul>
+      </div>
+    </article>
+  </section>
+  <dialog id="mail-composer">
+    <form id="mail-form">
+      <h2 id="mail-compose-title">Neue E-Mail</h2>
+      <div class="mail-sender"><img src={logoSrc.src} alt="SV-Netzwerk" width="160" /><span>Von info@sv-netzwerk.eu</span></div>
+      <label>An<input name="to" type="text" placeholder="E-Mail-Adressen durch Kommas trennen" /></label>
+      <label>Cc<input name="cc" type="text" /></label>
+      <label>Betreff<input name="subject" maxlength="250" /></label>
+      <label>Nachricht<textarea name="body" rows="10" maxlength="100000"></textarea></label>
+      <label>Anhänge<input name="files" type="file" multiple /></label>
+      <label id="mail-keep-files" hidden><span><input type="checkbox" checked /> Anhänge der ursprünglichen Nachricht übernehmen</span></label>
+      <details id="mail-preview"><summary>Vorschau mit Logo und Signatur</summary><div><img src={logoSrc.src} alt="SV-Netzwerk" width="160" /><p id="mail-preview-body"></p></div></details>
+      <p id="mail-compose-status" role="status"></p>
+      <div class="mail-actions">
+        <button type="submit" class="primary" value="send">Versenden</button>
+        <button type="submit" value="draft">Als Entwurf speichern</button>
+        <button type="button" id="mail-close">Schließen</button>
+      </div>
+    </form>
+  </dialog>
+</Portal2Layout>
+
+<style>
+  [hidden] { display: none !important; }
+  .mail-heading, .mail-actions, .mail-sender { display:flex; flex-wrap:wrap; align-items:center; gap: .65rem; }
+  .mail-heading { justify-content:space-between; margin-bottom:1.2rem; }
+  .mail-heading h1 { margin:0; font-size:clamp(2rem,4vw,3rem); color:#102a43; }
+  p { color:#405c72; }
+  .mail-heading p, #mail-details { margin:.25rem 0 1rem; }
+  .mail-workspace { display:grid; grid-template-columns:minmax(14rem, 1fr) minmax(0, 1.65fr); min-height:32rem; background:#fff; border:1px solid #ccd9e3; border-top:4px solid #e58b19; border-radius:6px; }
+  .mail-list-panel, .mail-reader { padding:1.1rem; min-width:0; }
+  .mail-list-panel { border-right:1px solid #d6e0e8; }
+  .mail-reader h2 { overflow-wrap:anywhere; }
+  #mail-preview > div { background:#f4f7f9; padding:1rem; margin-top:.5rem; border:1px solid #d6e0e8; }
+  #mail-preview-body, #mail-body { white-space:pre-wrap; overflow-wrap:anywhere; color:#17324a; line-height:1.55; margin:1.4rem 0; }
+  button, .mail-actions a, input, select, textarea { font:inherit; border:1px solid #aebfce; border-radius:4px; background:#fff; color:#14324a; padding:.55rem .65rem; }
+  button, .mail-actions a { cursor:pointer; font-weight:700; font-size:.84rem; text-decoration:none; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:#163a56; color:#fff; border-color:#163a56; }
+  label { display:grid; gap:.3rem; font-size:.85rem; font-weight:700; }
+  #mail-list { list-style:none; padding:0; max-height:65vh; overflow:auto; }
+  #mail-list button { display:grid; width:100%; text-align:left; gap:.35rem; padding:.65rem; border:0; border-top:1px solid #e1e9ee; overflow-wrap:anywhere; border-radius:0; }
+  #mail-list button[aria-current="true"] { background:#e9f2f8; }
+  #mail-list button span { font-weight:400; color:#405c72; }
+  #mail-list button[data-unread] strong::before { content:"●"; color:#b46000; margin-right:.45rem; }
+  #mail-status:empty, #mail-compose-status:empty { display:none; }
+  dialog { width:min(45rem, calc(100% - 2rem)); max-height:calc(100% - 2rem); box-sizing:border-box; border:1px solid #bacbd8; border-top:4px solid #e58b19; border-radius:6px; color:#14324a; }
+  dialog::backdrop { background:#102a4366; }
+  form { display:grid; gap:.65rem; }
+  form h2 { margin:.25rem 0; }
+  .mail-sender { font-size:.9rem; }
+  textarea { resize:vertical; }
+  @media(max-width:850px) { .mail-workspace { grid-template-columns:1fr; } .mail-list-panel { border-right:0; border-bottom:1px solid #d6e0e8; } #mail-list { max-height:20rem; } }
+</style>
+
+<script>
+  import './mailbox.js';
+</script>

@@ -1,0 +1,222 @@
+<?php
+declare(strict_types=1);
+
+function infoMailboxWorker(): string
+{
+    return <<<'PYTHON'
+import base64
+import email
+import email.policy
+import imaplib
+import json
+import re
+import ssl
+import sys
+from email.utils import getaddresses, parseaddr
+from html.parser import HTMLParser
+
+ADDRESS = 'info@sv-netzwerk.eu'
+LIMIT = 36_000_000
+HEADER_FIELDS = 'FROM TO CC REPLY-TO SUBJECT DATE MESSAGE-ID'
+FOLDER_NAMES = {
+    'inbox': {'inbox'}, 'sent': {'sent', 'sent items', 'gesendet', 'gesendete elemente'},
+    'drafts': {'drafts', 'entwürfe', 'entw&apw-rfe'},
+    'trash': {'trash', 'deleted items', 'papierkorb', 'gelöschte elemente'},
+    'archive': {'archive', 'archiv'}
+}
+
+def accepted(result):
+    status, data = result
+    if status != 'OK':
+        raise ValueError('IONOS hat den Postfachvorgang nicht bestätigt.')
+    return data
+
+def quoted(value):
+    return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+def folders(conn):
+    result = {'inbox': 'INBOX'}
+    preferred = set()
+    for raw in accepted(conn.list()):
+        match = re.fullmatch(rb'\(([^)]*)\) (?:NIL|"[^"]*") (.*)', raw or b'')
+        if not match:
+            continue
+        flags, name = (part.decode('ascii', 'replace') for part in match.groups())
+        flags = flags.lower().split()
+        if '\\noselect' in flags:
+            continue
+        if name.startswith('"') and name.endswith('"'):
+            name = re.sub(r'\\(["\\])', r'\1', name[1:-1])
+        if not name or not name.isascii() or any(ord(char) < 32 for char in name):
+            continue
+        for key, names in FOLDER_NAMES.items():
+            if key == 'inbox':
+                continue
+            if '\\' + key in flags:
+                result[key] = name
+                preferred.add(key)
+            elif key not in preferred and name.lower().split('.')[-1].split('/')[-1] in names:
+                result[key] = name
+    return result
+
+def select(conn, folder, readonly=True):
+    accepted(conn.select(quoted(folder), readonly=readonly))
+    data = conn.response('UIDVALIDITY')[1]
+    if not data or not data[-1] or not data[-1].isdigit():
+        raise ValueError('Die Ordnerkennung konnte nicht gelesen werden.')
+    return data[-1].decode('ascii')
+
+def header(message, name, size=600):
+    try:
+        return str(message.get(name, ''))[:size]
+    except (ValueError, TypeError, IndexError):
+        return ''
+
+def decode_message(raw):
+    return email.message_from_bytes(raw, policy=email.policy.default)
+
+def metadata(message, uid, seen):
+    return dict(uid=uid, seen=seen, subject=header(message, 'subject'),
+                sender=header(message, 'from'), date=header(message, 'date', 125),
+                to=header(message, 'to', 1500), cc=header(message, 'cc', 1500),
+                reply=parseaddr(header(message, 'reply-to') or header(message, 'from'))[1],
+                recipients=[address for _, address in getaddresses([header(message, 'to', 1500)]) if address],
+                copies=[address for _, address in getaddresses([header(message, 'cc', 1500)]) if address],
+                messageId=header(message, 'message-id', 254))
+
+def records(data):
+    for record in data:
+        if isinstance(record, tuple):
+            match = re.search(rb'\bUID ([0-9]+)', record[0])
+            if match:
+                yield match[1].decode('ascii'), b'\\Seen' in imaplib.ParseFlags(record[0]), record[1]
+
+class MailText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.hidden = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('style', 'script', 'head'):
+            self.hidden += 1
+        if not self.hidden and tag in ('br', 'p', 'div', 'li', 'blockquote', 'tr'):
+            self.parts.append('\n')
+
+    def handle_endtag(self, tag):
+        if tag in ('style', 'script', 'head') and self.hidden:
+            self.hidden -= 1
+        if not self.hidden and tag in ('p', 'div', 'li', 'blockquote', 'tr'):
+            self.parts.append('\n')
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+def body_text(message):
+    part = message.get_body(preferencelist=('plain', 'html'))
+    if part is None:
+        return ''
+    value = part.get_payload(decode=True) or b''
+    try:
+        value = value.decode(part.get_content_charset() or 'utf-8', errors='replace')
+    except LookupError:
+        value = value.decode('utf-8', errors='replace')
+    if part.get_content_type() == 'text/html':
+        parser = MailText()
+        parser.feed(value)
+        value = ''.join(parser.parts)
+    return value.strip()[:160000]
+
+def message_of(conn, uid):
+    sizes = accepted(conn.uid('FETCH', uid, '(RFC822.SIZE)'))
+    size = re.search(rb'\bRFC822.SIZE (\d+)', b' '.join(x for x in sizes if isinstance(x, bytes)))
+    if not size:
+        raise ValueError('Die Nachricht ist in diesem Ordner nicht mehr vorhanden.')
+    if int(size[1]) > LIMIT:
+        raise ValueError('Diese Nachricht ist für die Portalansicht zu groß. Sie ist im IONOS-Webmail verfügbar.')
+    for _, seen, raw in records(accepted(conn.uid('FETCH', uid, '(UID FLAGS BODY.PEEK[])'))):
+        return decode_message(raw), seen
+    raise ValueError('Die Nachricht ist in diesem Ordner nicht mehr vorhanden.')
+
+def attachments(message):
+    return [part for part in message.walk()
+            if not part.is_multipart() and header(part, 'content-id').strip('<>') != 'sv-netzwerk-logo'
+            and (part.get_filename() or part.get_content_disposition() == 'attachment')]
+
+def execute(conn, req):
+    available = folders(conn)
+    action = req['action']
+    if action == 'append':
+        folder = req['folder']
+        if folder not in ('sent', 'drafts') or folder not in available:
+            raise ValueError('Der IONOS-Ordner ist nicht eingerichtet.')
+        flags = '(\\Seen)' if folder == 'sent' else '(\\Draft \\Seen)'
+        accepted(conn.append(quoted(available[folder]), flags, None, base64.b64decode(req['mime'], validate=True)))
+        return {}
+    if action == 'folders':
+        return {'folders': list(available)}
+    folder = available.get(req['folder'])
+    if not folder:
+        raise ValueError('Dieser IONOS-Ordner ist nicht verfügbar.')
+    writable = action in ('seen', 'move')
+    validity = select(conn, folder, readonly=not writable)
+    if action == 'list':
+        result = accepted(conn.uid('SEARCH', None, 'UNDELETED'))
+        uids = (result[0] or b'').split()
+        page = req['page']
+        end = max(0, len(uids) - page * 35)
+        visible = uids[max(0, end - 35):end]
+        messages = []
+        if visible:
+            fields = '(UID FLAGS BODY.PEEK[HEADER.FIELDS (' + HEADER_FIELDS + ')])'
+            data = accepted(conn.uid('FETCH', b','.join(visible), fields))
+            messages = [metadata(decode_message(raw), uid, seen) for uid, seen, raw in records(data)]
+            messages.sort(key=lambda item: int(item['uid']), reverse=True)
+        return {'folders': list(available), 'messages': messages, 'validity': validity, 'more': end > 35}
+    if req['validity'] != validity:
+        raise ValueError('Der Ordner wurde neu aufgebaut. Bitte die Nachrichtenliste aktualisieren.')
+    uid = req['uid']
+    if action == 'seen':
+        mode = '+FLAGS.SILENT' if req['seen'] else '-FLAGS.SILENT'
+        accepted(conn.uid('STORE', uid, mode, '(\\Seen)'))
+        return {}
+    if action == 'move':
+        target = available.get(req['target'])
+        if not target or target == folder:
+            raise ValueError('Bitte einen anderen verfügbaren Ordner wählen.')
+        if 'MOVE' not in conn.capabilities:
+            raise ValueError('IONOS unterstützt das direkte Verschieben für dieses Postfach nicht.')
+        accepted(conn.uid('MOVE', uid, quoted(target)))
+        return {}
+    message, seen = message_of(conn, uid)
+    files = attachments(message)
+    if action == 'attachment':
+        index = req['index']
+        if index >= len(files):
+            raise ValueError('Der Anhang ist nicht verfügbar.')
+        part = files[index]
+        return {'name': part.get_filename() or 'Anhang',
+                'bytes': base64.b64encode(part.get_payload(decode=True) or b'').decode('ascii')}
+    return {'message': metadata(message, uid, seen) | {
+        'body': body_text(message),
+        'attachments': [{'index': i, 'name': part.get_filename() or 'Anhang'} for i, part in enumerate(files)]
+    }}
+
+def main():
+    req = json.load(sys.stdin)
+    try:
+        with imaplib.IMAP4_SSL('imap.ionos.de', 993, ssl_context=ssl.create_default_context(), timeout=12) as conn:
+            conn.login(ADDRESS, req.pop('password'))
+            return execute(conn, req)
+    except ValueError as exc:
+        return {'error': str(exc)}
+    except (imaplib.IMAP4.error, OSError):
+        return {'error': 'Das Info-Postfach ist bei IONOS gerade nicht erreichbar. Bitte Verbindung und Zugang prüfen.'}
+    except Exception:
+        return {'error': 'Die Nachricht konnte nicht verarbeitet werden.'}
+
+if __name__ == '__main__':
+    print(json.dumps(main()))
+PYTHON;
+}

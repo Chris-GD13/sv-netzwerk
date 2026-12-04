@@ -77,13 +77,17 @@ function standaloneMailWrite($stream, string $value): void
     if (fwrite($stream, $value) !== strlen($value)) throw new RuntimeException('Die Versanddatei konnte nicht vollständig erstellt werden.');
 }
 
-function portal2MailMime($stream, string $subject, string $text, array $to, array $cc, array $attachments, ?string $dispatchKey = null): void
+function portal2MailMime($stream, string $subject, string $text, array $to, array $cc, array $attachments, ?string $dispatchKey = null, string $replyToMessageId = ''): void
 {
     if (strpbrk($subject, "\r\n") !== false) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
     $boundary = $dispatchKey === null ? bin2hex(random_bytes(16)) : hash('sha256', $dispatchKey);
     $mixed = 'sv-mixed-'.$boundary;
     $related = 'sv-related-'.$boundary;
     $messageId = $dispatchKey === null ? '' : 'Message-ID: <'.$boundary."@sv-netzwerk.eu>\r\n";
+    if ($replyToMessageId !== '') {
+        if (!preg_match('/^<[^<>[:cntrl:][:space:]]{1,250}>$/D', $replyToMessageId)) throw new RuntimeException('Ungültige Nachrichtenkennung.');
+        $messageId .= 'In-Reply-To: '.$replyToMessageId."\r\nReferences: ".$replyToMessageId."\r\n";
+    }
     $logo = svnetBrandLogo();
     $html = portal2MailHtml($text, 'cid:'.$logo['content_id']);
     $encoded = static fn(string $name): string => chunk_split(base64_encode($name), 76, "\r\n");
@@ -92,7 +96,7 @@ function portal2MailMime($stream, string $subject, string $text, array $to, arra
     $subject = iconv_mime_encode('Subject', $subject, ['input-charset'=>'UTF-8', 'output-charset'=>'UTF-8', 'scheme'=>'B', 'line-break-chars'=>"\r\n"]);
     if ($subject === false) throw new RuntimeException('Der Betreff konnte nicht kodiert werden.');
     standaloneMailWrite($stream, "From: SV-Netzwerk <".PORTAL2_MAIL_FROM.">\r\nTo: $toHeader\r\n".$ccHeader.$subject."\r\n".$messageId
-        ."MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixed\"\r\n\r\n"
+        ."Date: ".gmdate(DATE_RFC2822)."\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixed\"\r\n\r\n"
         ."--$mixed\r\nContent-Type: multipart/related; boundary=\"$related\"\r\n\r\n"
         ."--$related\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
         .$encoded($html)

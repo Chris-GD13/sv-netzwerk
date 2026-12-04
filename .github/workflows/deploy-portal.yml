@@ -86,6 +86,7 @@ jobs:
         run: |
           npm run build
           find public/intern -name '*.php' -print0 | xargs -0 -n1 php -l
+          python3 tests/info_mailbox_test.py
           php tests/time_tracking_balance_test.php
           node tests/time_tracking_test.mjs
           php tests/kuss_api_test.php
