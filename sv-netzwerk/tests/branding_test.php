@@ -11,6 +11,16 @@ brandAssert(str_contains($susanne, 'Assistentin der Geschäftsleitung') && !str_
 foreach ([$christian, $susanne] as $signature) {
     brandAssert(str_contains($signature, '07367 / 393 97 83') && substr_count($signature, PORTAL2_MAIL_FROM) === 1, 'Telefon und gemeinsamer Absender in der Signatur');
 }
+$mime = fopen('php://temp', 'w+b');
+portal2MailMime($mime, 'Test', 'Nachricht', ['test@example.org'], [], []);
+rewind($mime);
+brandAssert(!str_contains(stream_get_contents($mime), "\r\nBcc:"), 'Versandkopie enthält keine Bcc-Adressen');
+ftruncate($mime, 0);
+rewind($mime);
+portal2MailMime($mime, 'Test', 'Nachricht', ['test@example.org'], [], [], null, '', ['blind@example.org']);
+rewind($mime);
+brandAssert(str_contains(stream_get_contents($mime), "\r\nBcc: blind@example.org\r\n"), 'Bcc bleibt im Entwurf bearbeitbar');
+fclose($mime);
 $bytes="Original\x00\xff";
 $message=['subject'=>'Synthetischer Test','toRecipients'=>[['emailAddress'=>['address'=>'test@example.invalid']]],'body'=>['contentType'=>'Text','content'=>"Guten Tag,\n<Freigabe> & Prüfung"],'attachments'=>[['name'=>'Original.pdf','contentBytes'=>base64_encode($bytes)]]];
 $once=svnetBrandMailMessage($message);$twice=svnetBrandMailMessage($once);

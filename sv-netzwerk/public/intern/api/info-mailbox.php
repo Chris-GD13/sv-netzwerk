@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/config.php';
 require_once __DIR__.'/standalone-mail-core.php';
 require_once __DIR__.'/info-mailbox-worker.php';
+require_once __DIR__.'/info-mailbox-contacts.php';
 
 commonHeaders();
 $user = requireAuth();
@@ -96,7 +97,7 @@ function infoMailboxMessage(string $action, string $signature): array
     $stream = tmpfile();
     if ($stream === false) throw new RuntimeException('Die Nachricht konnte nicht vorbereitet werden.');
     try {
-        portal2MailMime($stream, $subject, $body, $to, $cc, $files, bin2hex(random_bytes(24)), $thread);
+        portal2MailMime($stream, $subject, $body, $to, $cc, $files, bin2hex(random_bytes(24)), $thread, $action === 'draft' ? $bcc : []);
         rewind($stream);
         $mime = stream_get_contents($stream);
         if ($mime === false) throw new RuntimeException('Die Nachricht konnte nicht vorbereitet werden.');
@@ -124,16 +125,17 @@ try {
     if ($method === 'POST' && in_array($action, ['send','draft'], true)) {
         apiJson(['ok'=>true] + infoMailboxMessage($action, $signature));
     }
-    if (!in_array($method, ['GET','POST'], true) || !in_array($action, $method === 'GET' ? ['list','read','attachment'] : ['seen','move','search','trash_preview','trash_empty'], true)) {
+    if (!in_array($method, ['GET','POST'], true) || !in_array($action, $method === 'GET' ? ['list','read','attachment'] : ['seen','move','search','recipients','outlook_contacts','trash_preview','trash_empty'], true)) {
         apiError(405, 'Unbekannter Postfachvorgang.');
     }
     $request = ['action'=>$action, 'folder'=>infoMailboxFolder($_GET['folder'] ?? 'inbox')];
-    if ($action === 'search') {
+    if (in_array($action, ['search','recipients','outlook_contacts'], true)) {
         $filter = requestBody();
         $query = is_string($filter['query'] ?? null) ? trim($filter['query']) : '';
         if (!mb_check_encoding($query, 'UTF-8') || mb_strlen($query) < 2 || mb_strlen($query) > 160 || preg_match('/[\\x00-\\x1f\\x7f]/', $query)) {
             apiError(400, 'Bitte einen Suchbegriff mit 2 bis 160 Zeichen eingeben.');
         }
+        if ($action === 'outlook_contacts') apiJson(['ok'=>true] + infoMailboxOutlookContacts($email, $query));
         $request['query'] = $query;
         $request['page'] = max(0, (int)($filter['page'] ?? 0));
     } elseif ($action === 'trash_empty') {

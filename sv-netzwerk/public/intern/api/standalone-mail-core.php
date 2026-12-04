@@ -86,7 +86,7 @@ function standaloneMailWrite($stream, string $value): void
     if (fwrite($stream, $value) !== strlen($value)) throw new RuntimeException('Die Versanddatei konnte nicht vollständig erstellt werden.');
 }
 
-function portal2MailMime($stream, string $subject, string $text, array $to, array $cc, array $attachments, ?string $dispatchKey = null, string $replyToMessageId = ''): void
+function portal2MailMime($stream, string $subject, string $text, array $to, array $cc, array $attachments, ?string $dispatchKey = null, string $replyToMessageId = '', array $draftBcc = []): void
 {
     if (strpbrk($subject, "\r\n") !== false) throw new RuntimeException('Bitte den Betreff ohne Zeilenumbruch eingeben.');
     $boundary = $dispatchKey === null ? bin2hex(random_bytes(16)) : hash('sha256', $dispatchKey);
@@ -102,9 +102,10 @@ function portal2MailMime($stream, string $subject, string $text, array $to, arra
     $encoded = static fn(string $name): string => chunk_split(base64_encode($name), 76, "\r\n");
     $toHeader = $to ? implode(",\r\n ", $to) : 'undisclosed-recipients:;';
     $ccHeader = $cc ? "Cc: ".implode(",\r\n ", $cc)."\r\n" : '';
+    $draftBccHeader = $draftBcc ? 'Bcc: '.implode(",\r\n ", $draftBcc)."\r\n" : '';
     $subject = iconv_mime_encode('Subject', $subject, ['input-charset'=>'UTF-8', 'output-charset'=>'UTF-8', 'scheme'=>'B', 'line-break-chars'=>"\r\n"]);
     if ($subject === false) throw new RuntimeException('Der Betreff konnte nicht kodiert werden.');
-    standaloneMailWrite($stream, "From: SV-Netzwerk <".PORTAL2_MAIL_FROM.">\r\nTo: $toHeader\r\n".$ccHeader.$subject."\r\n".$messageId
+    standaloneMailWrite($stream, "From: SV-Netzwerk <".PORTAL2_MAIL_FROM.">\r\nTo: $toHeader\r\n".$ccHeader.$draftBccHeader.$subject."\r\n".$messageId
         ."Date: ".gmdate(DATE_RFC2822)."\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixed\"\r\n\r\n"
         ."--$mixed\r\nContent-Type: multipart/related; boundary=\"$related\"\r\n\r\n"
         ."--$related\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"

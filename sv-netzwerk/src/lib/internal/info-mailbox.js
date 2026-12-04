@@ -165,6 +165,7 @@ function compose(mode) {
   const original = mode === 'new' ? null : state.selected;
   if (mode !== 'new' && !original) return;
   form.reset();
+  hideSuggestions();
   composeStatus.textContent = '';
   composer = {
     mode,
@@ -177,6 +178,7 @@ function compose(mode) {
   if (original) {
     fields.to.value = mode === 'reply' ? original.reply : mode === 'edit' ? original.recipients.join(', ') : '';
     fields.cc.value = mode === 'edit' ? original.copies.join(', ') : '';
+    fields.bcc.value = mode === 'edit' ? (original.blindCopies ?? []).join(', ') : '';
     fields.subject.value = mode === 'edit' || /^(re|aw|wg|fw|fwd):\s/i.test(original.subject) ? original.subject : prefix + original.subject;
     fields.body.value = mode === 'edit' ? original.body : '\n\n' + (original.sender ? original.sender + ' schrieb:\n' : '') + original.body.split('\n').map((line) => '> ' + line).join('\n');
   }
@@ -353,4 +355,79 @@ byId('confirm-trash').addEventListener('click', async () => {
 trashDialog.addEventListener('cancel', (event) => { if (emptying) event.preventDefault(); });
 byId('cancel-trash').addEventListener('click', () => trashDialog.close());
 
+
+const suggestionBox = byId('recipient-options');
+const recipientFields = [fields.to, fields.cc, fields.bcc];
+let suggestionTimer;
+let suggestionRequest;
+let suggestionField;
+let suggestions = new Map();
+
+function hideSuggestions() {
+  clearTimeout(suggestionTimer);
+  suggestionRequest?.abort();
+  suggestionBox.hidden = true;
+  suggestionBox.replaceChildren();
+  suggestionField = null;
+  suggestions = new Map();
+}
+
+function showSuggestions(input, addresses) {
+  const already = new Set(input.value.split(/[,;]/).slice(0,-1).map((value) => value.trim().toLowerCase()));
+  for (const { address, name } of addresses) {
+    if (address && !already.has(address.toLowerCase())) suggestions.set(address.toLowerCase(), { address, name });
+  }
+  suggestionBox.replaceChildren(...[...suggestions.values()].slice(0,12).map(({ address, name }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name && name !== address ? name + ' · ' + address : address;
+    button.addEventListener('click', () => {
+      const prefix = input.value.match(/^.*[,;]/)?.[0] ?? '';
+      input.value = (prefix ? prefix + ' ' : '') + address;
+      hideSuggestions();
+      input.focus();
+    });
+    return button;
+  }));
+  suggestionBox.hidden = suggestionBox.childElementCount === 0;
+}
+
+for (const input of recipientFields) {
+  input.addEventListener('input', () => {
+    hideSuggestions();
+    const query = input.value.split(/[,;]/).at(-1).trim();
+    if (query.length < 2) return;
+    suggestionField = input;
+    input.closest('label').after(suggestionBox);
+    suggestionTimer = setTimeout(() => {
+      const controller = new AbortController();
+      suggestionRequest = controller;
+      const init = { ...postJson({ query }), signal: controller.signal };
+      request('recipients', {}, init).then((result) => {
+        if (!controller.signal.aborted) showSuggestions(input, result.recipients);
+      }).catch(() => {});
+      request('outlook_contacts', {}, init).then((result) => {
+        if (!controller.signal.aborted) showSuggestions(input, result.contacts);
+      }).catch(() => {});
+    }, 250);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' && suggestionField === input && !suggestionBox.hidden) {
+      event.preventDefault();
+      suggestionBox.querySelector('button')?.focus();
+    }
+  });
+  input.addEventListener('focus', () => {
+    if (suggestionField !== input) hideSuggestions();
+  });
+}
+
+dialog.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !suggestionBox.hidden) {
+    event.preventDefault();
+    suggestionField?.focus();
+    hideSuggestions();
+  }
+});
+dialog.addEventListener('close', hideSuggestions);
 load();

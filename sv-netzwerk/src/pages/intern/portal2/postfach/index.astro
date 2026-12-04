@@ -55,8 +55,10 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
     <form id="mail-form">
       <h2 id="mail-compose-title">Neue E-Mail</h2>
       <div class="mail-sender"><img src={logoSrc.src} alt="SV-Netzwerk" width="160" /><span>Von info@sv-netzwerk.eu</span></div>
-      <label>An<input name="to" type="text" placeholder="E-Mail-Adressen durch Kommas trennen" /></label>
-      <label>Cc<input name="cc" type="text" /></label>
+      <label>An<input name="to" type="text" autocomplete="off" placeholder="E-Mail-Adressen durch Kommas trennen" /></label>
+      <label>Cc<input name="cc" type="text" autocomplete="off" /></label>
+      <label>Bcc<input name="bcc" type="text" autocomplete="off" /></label>
+      <div id="mail-recipient-options" aria-label="Empfängervorschläge" hidden></div>
       <label>Betreff<input name="subject" maxlength="250" /></label>
       <label>Nachricht<textarea name="body" rows="10" maxlength="100000"></textarea></label>
       <label>Anhänge<input name="files" type="file" multiple /></label>
@@ -87,6 +89,8 @@ import logoSrc from '../../../../assets/sv-netzwerk-logo-portal.svg';
   .mail-list-panel, .mail-reader { padding:1.1rem; min-width:0; }
   .mail-list-panel { border-right:1px solid #d6e0e8; }
   .mail-reader h2 { overflow-wrap:anywhere; }
+  #mail-recipient-options { padding:.35rem; background:#f4f7f9; border:1px solid #d6e0e8; display:grid; gap:.3rem; max-height:10rem; overflow:auto; }
+  #mail-recipient-options button { text-align:left; overflow-wrap:anywhere; }
   #mail-preview > div { background:#f4f7f9; padding:1rem; margin-top:.5rem; border:1px solid #d6e0e8; }
   #mail-preview-body, #mail-body { white-space:pre-wrap; overflow-wrap:anywhere; color:#17324a; line-height:1.55; margin:1.4rem 0; }
   button, .mail-actions a, input, select, textarea { font:inherit; border:1px solid #aebfce; border-radius:4px; background:#fff; color:#14324a; padding:.55rem .65rem; }

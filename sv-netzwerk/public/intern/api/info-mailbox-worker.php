@@ -244,9 +244,34 @@ def empty_trash(conn, available, req):
         accepted(conn.uid('EXPUNGE', batch))
     return {'removed': len(uids)}
 
+def recipient_suggestions(conn, available, query):
+    folder = available.get('sent')
+    if not folder:
+        return {'recipients': []}
+    select(conn, folder)
+    # Work from sent headers only. Blind copies never enter the shared suggestions.
+    if query.isascii():
+        term = quoted(query)
+        result = conn.uid('SEARCH', None, 'UNDELETED', '(OR TO ' + term + ' CC ' + term + ')')
+    else:
+        result = None
+    uids = ((accepted(result)[0] or b'').split() if result else matched_uids(conn, query))[-100:]
+    found = {}
+    if uids:
+        fields = '(UID FLAGS BODY.PEEK[HEADER.FIELDS (TO CC)])'
+        for _, _, raw in reversed(list(records(accepted(conn.uid('FETCH', b','.join(uids), fields))))):
+            msg = decode_message(raw)
+            for name, address in getaddresses([header(msg, 'to', 3000), header(msg, 'cc', 3000)]):
+                if address and query.casefold() in (name + ' ' + address).casefold():
+                    found.setdefault(address.casefold(), {'address': address, 'name': name})
+    return {'recipients': list(found.values())[:12]}
+
+
 def execute(conn, req):
     available, labels = folders(conn)
     action = req['action']
+    if action == 'recipients':
+        return recipient_suggestions(conn, available, req['query'])
     if action == 'search':
         return search_mail(conn, available, labels, req)
     if action in ('trash_preview', 'trash_empty'):
@@ -303,6 +328,7 @@ def execute(conn, req):
                 'bytes': base64.b64encode(part.get_payload(decode=True) or b'').decode('ascii')}
     return {'message': metadata(message, uid, seen) | {
         'body': body_text(message),
+        'blindCopies': [address for _, address in getaddresses([header(message, 'bcc', 1500)]) if address] if key == 'drafts' else [],
         'attachments': [{'index': i, 'name': part.get_filename() or 'Anhang'} for i, part in enumerate(files)]
     }}
 
