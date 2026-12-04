@@ -1608,6 +1608,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Schornsteinbrand nach Rußbrand: Befund, Gebäudeschäden und Wiederinbetriebnahme trennen',
+    description: 'Schornsteinzug, angrenzende Bauteile, mögliche Brandübertragung und sichere Wiederinbetriebnahme nach einem Rußbrand fachlich abgrenzen.',
+    href: '/fachwissen/schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme/',
+    category: 'Brand und Kontamination',
+    tags: ['Schornsteinbrand', 'Rußbrand', 'Brandschaden', 'Wärmeeinwirkung', 'Wiederinbetriebnahme', 'Schadenabgrenzung'],
+    date: '2026-12-04',
+    publishedAt: '2026-12-04T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
