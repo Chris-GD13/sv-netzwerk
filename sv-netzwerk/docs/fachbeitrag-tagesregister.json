@@ -337,16 +337,19 @@
         "title": "Schornsteinbrand nach Rußbrand: Befund, Gebäudeschäden und Wiederinbetriebnahme trennen",
         "slug": "schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme",
         "url": "https://www.sv-netzwerk.eu/fachwissen/schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261204-0600",
-        "reserved_at": "2026-12-04T05:02:36.270Z"
+        "reserved_at": "2026-12-04T05:02:36.270Z",
+        "commit": "d37aa6de25dcee53bd5b801ca458c26bfb177993",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/47271998561",
+        "verified_at": "2026-12-04T05:24:01.822Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-04T05:02:36.270Z",
+  "updated_at": "2026-12-04T05:24:01.822Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
