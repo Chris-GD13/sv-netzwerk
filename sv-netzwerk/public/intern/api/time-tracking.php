@@ -6,6 +6,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/time-tracking-balance.php';
 commonHeaders();
 $actor = requireAuth();
 ensureTimeTrackingSchema();
@@ -230,14 +231,6 @@ function ttRequireEnabled(PDO $pdo, int $userId): void
     if ((int)$stmt->fetchColumn() !== 1) apiError(409, 'Für diesen Mitarbeiter ist die Zeiterfassung ausgeschaltet.');
 }
 
-function ttEffectiveBalance(array $entry): int
-{
-    if ((string)($entry['source'] ?? '') !== 'timemoto_import') return (int)($entry['balance_minutes'] ?? 0);
-    $planned = $entry['planned_minutes'] === null ? null : (int)$entry['planned_minutes'];
-    if ($planned === null || $planned <= 0) return 0;
-    return (int)$entry['worked_minutes'] - $planned;
-}
-
 function ttTarget(PDO $pdo, int $userId): ?int
 {
     $stmt = $pdo->prepare('SELECT target_minutes_per_day FROM time_user_settings WHERE user_id=:id');
@@ -384,8 +377,6 @@ function handleSummary(array $actor): never
         $leaveStmt->execute($visibleIds);
         $leaves = $leaveStmt->fetchAll();
     }
-    foreach ($entries as &$entry) $entry['balance_minutes'] = ttEffectiveBalance($entry);
-    unset($entry);
     $settingsStmt = $pdo->query('SELECT * FROM time_user_settings');
     $settingsByUser = [];
     foreach ($settingsStmt->fetchAll() as $setting) $settingsByUser[(int)$setting['user_id']] = $setting;
@@ -395,7 +386,8 @@ function handleSummary(array $actor): never
     $month = (int)date('n');
     $today = date('Y-m-d');
     $aggregate = [];
-    $totalsStmt = $pdo->prepare("SELECT started_at, ended_at, worked_minutes, planned_minutes, balance_minutes, source FROM time_entries WHERE user_id=:id AND (started_at >= :since OR ended_at IS NULL)");
+    $entryBalances = [];
+    $totalsStmt = $pdo->prepare("SELECT id, started_at, ended_at, worked_minutes, planned_minutes, balance_minutes, source FROM time_entries WHERE user_id=:id AND (started_at >= :since OR ended_at IS NULL) ORDER BY started_at, id");
     foreach ($trackedUsers as $user) {
         if (!$permissions['can_view_all'] && (int)$user['id'] !== (int)$actor['id']) continue;
         $setting = $settingsByUser[(int)$user['id']] ?? [];
@@ -408,8 +400,8 @@ function handleSummary(array $actor): never
             $balanceTargetAt = '2026-11-22 23:59:59';
         }
         $worked = 0; $balance = 0; $postTargetBalance = 0; $open = false; $hasEntries = false; $monthWorked = 0; $monthBalance = 0;
-        $targetAt = $balanceTargetAt;
-        if (!$targetAt && (int)($setting['balance_target_year'] ?? 0) === $year && $balanceTargetMinutes !== null && $year === 2026) $targetAt = '2026-10-30 23:59:59';
+        $targetAt = $balanceTargetMinutes === null ? null : ttBalanceCutoff($balanceTargetAt, $setting);
+        $plannedByDay = [];
         $totalsStmt->execute([':id'=>(int)$user['id'], ':since'=>$targetAt ? min($yearStart, $targetAt) : $yearStart]);
         foreach ($totalsStmt->fetchAll() as $entry) {
             $startedAt = (string)$entry['started_at'];
@@ -417,7 +409,8 @@ function handleSummary(array $actor): never
             $open = $open || $entry['ended_at'] === null;
             if ($startedAt >= $yearStart) $hasEntries = true;
             if ($entry['ended_at'] === null) continue;
-            $entryBalance = ttEffectiveBalance($entry);
+            $entryBalance = ttDailyBalanceIncrement($entry, $plannedByDay);
+            $entryBalances[(int)$entry['id']] = $entryBalance;
             if ($targetAt && $startedAt > $targetAt) $postTargetBalance += $entryBalance;
             if ($startedAt < $yearStart) continue;
             $worked += (int)$entry['worked_minutes'];
@@ -441,13 +434,13 @@ function handleSummary(array $actor): never
             : null;
         if ($balanceTargetMinutes !== null) {
             if ($targetAt) {
-                $compensationCutoff = max(substr($targetAt, 0, 10), (string)($setting['compensation_baseline_at'] ?? ''));
+                $compensationCutoff = max(ttBalanceLocalTime($targetAt)->format('Y-m-d'), (string)($setting['compensation_baseline_at'] ?? ''));
                 $postCompStmt = $pdo->prepare("SELECT COALESCE(SUM(hours),0) FROM time_leave_requests WHERE user_id=:id AND leave_type='zeitausgleich' AND status='approved' AND ends_on > :cutoff AND ends_on <= :today");
                 $postCompStmt->execute([':id'=>(int)$user['id'], ':cutoff'=>$compensationCutoff, ':today'=>$today]);
                 $postCompMinutes = (int)round(((float)$postCompStmt->fetchColumn()) * 60);
                 $balance = $balanceTargetMinutes + $postTargetBalance + ($compMinutes - $postCompMinutes);
             } else {
-                $balance = $balanceTargetMinutes + $compMinutes;
+                $balance += $balanceTargetMinutes;
             }
         } elseif ((int)($setting['balance_adjustment_year'] ?? 0) === $year) {
             $balance += (int)($setting['balance_adjustment_minutes'] ?? 0);
@@ -491,7 +484,7 @@ function handleSummary(array $actor): never
         $aggregate[] = [
             'id'=>(int)$user['id'],'identity'=>ttIdentity($user),'name'=>$user['full_name'],
             'time_tracking_enabled'=>ttEnabled($user),
-            'worked_minutes'=>$worked,'month_worked_minutes'=>$monthWorked,'month_balance_minutes'=>$monthBalance,'balance_minutes'=>$balance,'balance_target_minutes'=>$balanceTargetMinutes,'compensated_minutes'=>$compMinutes,'open'=>$open,'has_entries'=>$hasEntries,
+            'worked_minutes'=>$worked,'month_worked_minutes'=>$monthWorked,'month_balance_minutes'=>$monthBalance,'balance_minutes'=>$balance,'balance_target_minutes'=>$balanceTargetMinutes,'balance_target_date'=>$targetAt ? ttBalanceLocalTime($targetAt)->format('Y-m-d') : null,'compensated_minutes'=>$compMinutes,'open'=>$open,'has_entries'=>$hasEntries,
             'target_minutes_per_day'=>$targetMinutes,
             'contractual_minutes_per_week'=>$weeklyMinutes,
             'month_target_minutes'=>$monthTargetMinutes,
@@ -501,6 +494,14 @@ function handleSummary(array $actor): never
             'vacation'=>['annual_days'=>$annualDays,'carryover_days'=>round($carryoverDays,2),'entitlement_days'=>$entitlementDays,'taken_days'=>round($takenDays,2),'pending_days'=>round($pendingDays,2),'remaining_days'=>$remainingDays,'future_approved_days'=>round($futureApprovedDays,2),'future_approved'=>$futureApproved],
         ];
     }
+    foreach ($entries as &$entry) {
+        $entry['recorded_balance_minutes'] = ttEffectiveBalance($entry);
+        $entry['has_balance_override'] = $entry['source'] === 'portal'
+            && $entry['ended_at'] !== null
+            && $entry['recorded_balance_minutes'] !== ttWorkedLessPlanned($entry);
+        $entry['balance_minutes'] = $entryBalances[(int)$entry['id']] ?? $entry['recorded_balance_minutes'];
+    }
+    unset($entry);
     $directory = [];
     foreach ($users as $user) {
         $directory[] = ['id'=>(int)$user['id'],'identity'=>ttIdentity($user),'name'=>$user['full_name'],'time_tracking_enabled'=>ttEnabled($user)];
@@ -525,11 +526,15 @@ function handleLexwareExport(array $actor): never
     $rows = [['Mitarbeiter','Jahr','Typ','Von','Bis','Stunden','Saldo','Status','Quelle','Hinweis']];
     if ($ids) {
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $entryStmt = $pdo->prepare("SELECT e.*,u.full_name FROM time_entries e JOIN users u ON u.id=e.user_id WHERE e.user_id IN ($placeholders) AND e.started_at >= ? AND e.started_at < ? ORDER BY u.full_name,e.started_at");
+        $entryStmt = $pdo->prepare("SELECT e.*,u.full_name FROM time_entries e JOIN users u ON u.id=e.user_id WHERE e.user_id IN ($placeholders) AND e.started_at >= ? AND e.started_at < ? ORDER BY u.full_name,e.started_at,e.id");
         $entryStmt->execute([...$ids, sprintf('%04d-01-01 00:00:00', $year), sprintf('%04d-01-01 00:00:00', $year + 1)]);
+        $plannedByUserAndDay = [];
         foreach ($entryStmt->fetchAll() as $entry) {
-            if ((string)($entry['source'] ?? '') === 'timemoto_import' && ttWeekendDate((string)$entry['started_at'])) continue;
-            $rows[] = [$entry['full_name'], (string)$year, 'Arbeitszeit', substr((string)$entry['started_at'],0,10), substr((string)$entry['ended_at'],0,10), number_format(((int)$entry['worked_minutes']) / 60, 2, ',', ''), number_format(ttEffectiveBalance($entry) / 60, 2, ',', ''), 'gebucht', (string)$entry['source'], (string)($entry['note'] ?? '')];
+            if ($entry['ended_at'] === null || ($entry['source'] === 'timemoto_import' && ttWeekendDate((string)$entry['started_at']))) continue;
+            $userId = (int)$entry['user_id'];
+            $plannedByUserAndDay[$userId] ??= [];
+            $entryBalance = ttDailyBalanceIncrement($entry, $plannedByUserAndDay[$userId]);
+            $rows[] = [$entry['full_name'], (string)$year, 'Arbeitszeit', substr((string)$entry['started_at'],0,10), substr((string)$entry['ended_at'],0,10), number_format(((int)$entry['worked_minutes']) / 60, 2, ',', ''), number_format($entryBalance / 60, 2, ',', ''), 'gebucht', (string)$entry['source'], (string)($entry['note'] ?? '')];
         }
         $leaveStmt = $pdo->prepare("SELECT l.*,u.full_name FROM time_leave_requests l JOIN users u ON u.id=l.user_id WHERE l.user_id IN ($placeholders) AND l.starts_on >= ? AND l.starts_on < ? ORDER BY u.full_name,l.starts_on,l.id");
         $leaveStmt->execute([...$ids, sprintf('%04d-01-01', $year), sprintf('%04d-01-01', $year + 1)]);
@@ -731,7 +736,7 @@ function handleSaveLeaveEntitlement(array $actor): never
     $dailyMinutes = array_key_exists('target_minutes_per_day', $body) && $body['target_minutes_per_day'] !== '' && $body['target_minutes_per_day'] !== null ? (int)$body['target_minutes_per_day'] : null;
     $hourlyWage = array_key_exists('hourly_wage', $body) && $body['hourly_wage'] !== '' && $body['hourly_wage'] !== null ? (float)$body['hourly_wage'] : null;
     $holidayRegion = strtoupper((string)($body['holiday_region'] ?? 'BW')) === 'NRW' ? 'NRW' : 'BW';
-    $balanceTarget = array_key_exists('balance_target_minutes', $body) && $body['balance_target_minutes'] !== '' ? (int)$body['balance_target_minutes'] : null;
+    $balanceTarget = array_key_exists('balance_target_minutes', $body) && $body['balance_target_minutes'] !== '' && $body['balance_target_minutes'] !== null ? (int)$body['balance_target_minutes'] : null;
     $vacationRemainingTarget = array_key_exists('vacation_remaining_target', $body) && $body['vacation_remaining_target'] !== '' ? (float)$body['vacation_remaining_target'] : null;
     $timeTrackingEnabled = array_key_exists('time_tracking_enabled', $body) ? (int)(bool)$body['time_tracking_enabled'] : (int)($user['time_tracking_enabled'] ?? 1);
     if (($annual !== null && ($annual < 0 || $annual > 365)) || $carryover < 0 || $carryover > 365 || ($weeklyMinutes !== null && ($weeklyMinutes < 0 || $weeklyMinutes > 10080)) || ($dailyMinutes !== null && ($dailyMinutes < 0 || $dailyMinutes > 1440)) || ($hourlyWage !== null && ($hourlyWage < 0 || $hourlyWage > 10000)) || ($balanceTarget !== null && ($balanceTarget < -1000000 || $balanceTarget > 1000000)) || ($vacationRemainingTarget !== null && ($vacationRemainingTarget < -365 || $vacationRemainingTarget > 365))) apiError(400, 'Anspruch, Arbeitszeit, Saldo und Urlaub enthalten ungültige Werte.');
@@ -740,10 +745,6 @@ function handleSaveLeaveEntitlement(array $actor): never
     $before = $beforeStmt->fetch() ?: null;
     $now = nowUtc();
     $year = (int)date('Y');
-    $rawBalance = 0;
-    $entryStmt = $pdo->prepare('SELECT started_at,worked_minutes,planned_minutes,balance_minutes,source FROM time_entries WHERE user_id=:id AND started_at >= :year_start');
-    $entryStmt->execute([':id'=>$userId, ':year_start'=>date('Y-01-01 00:00:00')]);
-    foreach ($entryStmt->fetchAll() as $entry) if (!((string)($entry['source'] ?? '') === 'timemoto_import' && ttWeekendDate((string)$entry['started_at']))) $rawBalance += ttEffectiveBalance($entry);
     $balanceAdjustment = (int)($before['balance_adjustment_minutes'] ?? 0);
     $balanceAdjustmentYear = $before['balance_adjustment_year'] ?? null;
     $balanceTargetYear = $before['balance_target_year'] ?? null;
@@ -758,8 +759,9 @@ function handleSaveLeaveEntitlement(array $actor): never
         $balanceTargetYear = (int)$cutoff->format('Y');
         $balanceTargetAt = $cutoff->setTime(23, 59, 59)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     } elseif ($balanceTarget === null) { $balanceTargetYear = null; $balanceTargetAt = null; }
-    elseif ($before === null || $before['balance_target_minutes'] === null || (int)$before['balance_target_minutes'] !== $balanceTarget) { $balanceTargetYear = $year; $balanceTargetAt = $now; }
-    elseif (!$balanceTargetAt && $year === 2026) $balanceTargetAt = '2026-10-30 23:59:59';
+    elseif ($before === null || $before['balance_target_minutes'] === null || (int)$before['balance_target_minutes'] !== $balanceTarget) {
+        apiError(400, 'Bitte zum geänderten Startsaldo den Stichtag angeben.');
+    }
     $vacationAdjustment = (float)($before['vacation_adjustment_days'] ?? 0);
     $vacationAdjustmentYear = $before['vacation_adjustment_year'] ?? null;
     if ($vacationRemainingTarget !== null) {
