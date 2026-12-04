@@ -55,22 +55,46 @@ function kussWebhookInbox(PDO $pdo, int $owner): array
     return ['unread'=>$unread,'jobs'=>$query->fetchAll(PDO::FETCH_ASSOC)];
 }
 
+function kussWebhookSettingsAttributes(array $settings): array
+{
+    $attributes = $settings['attributes'] ?? $settings['attribute'] ?? [];
+    if (!is_array($attributes)) return [];
+    $normalized = [];
+    foreach ($attributes as $key => $value) {
+        $key = strtolower((string)preg_replace('/([a-z])([A-Z])/','$1-$2',(string)$key));
+        $normalized[str_replace('_','-',$key)] = $value;
+    }
+    return $normalized;
+}
+
+function kussWebhookSameEndpoint(string $actual, string $expected): bool
+{
+    $actualParts = parse_url($actual);
+    $expectedParts = parse_url($expected);
+    if (!$actualParts || !$expectedParts) return false;
+    parse_str($actualParts['query'] ?? '',$actualQuery);
+    parse_str($expectedParts['query'] ?? '',$expectedQuery);
+    unset($actualParts['query'],$expectedParts['query']);
+    return $actualParts === $expectedParts && $actualQuery === $expectedQuery;
+}
+
 function kussWebhookActivate(PDO $pdo, int $owner, string $token, string $appSecret): array
 {
     $lock = $pdo->query("SELECT GET_LOCK('kuss-webhook-setup',0)");
     if ((int)$lock->fetchColumn() !== 1) throw new RuntimeException('Die KUSS-Webhooks werden bereits eingerichtet.');
     try {
         $settings = kussRequest($token,'GET','/notification-settings')['data'] ?? [];
-        $attributes = $settings['attributes'] ?? [];
-        if (($settings['type'] ?? '') !== 'notification-settings' || !is_array($attributes)) {
+        $attributes = kussWebhookSettingsAttributes($settings);
+        if (($settings['type'] ?? '') !== 'notification-settings') {
             throw new RuntimeException('KUSS hat keine gültigen Firmeneinstellungen geliefert.', 502);
         }
         $providerId = (string)($settings['id'] ?? '');
         if ($providerId === '') throw new RuntimeException('Die KUSS-Firmeneinstellungen haben keine Kennung.', 502);
         $connection = kussWebhookConnection($pdo,$owner);
         $currentUrl = trim((string)($attributes['webhook-url'] ?? ''));
+        $currentActive = filter_var($attributes['webhook-active'] ?? null,FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE);
         $ownUrl = $connection ? KUSS_WEBHOOK_URL.'?connection='.$connection['endpoint_key'] : '';
-        if (($currentUrl !== '' && $currentUrl !== $ownUrl) || ($currentUrl === '' && !empty($attributes['webhook-active']))) {
+        if (($currentUrl !== '' && !kussWebhookSameEndpoint($currentUrl,$ownUrl)) || ($currentUrl === '' && $currentActive === true && !$connection)) {
             throw new RuntimeException('Für das KUSS-Konto ist bereits ein anderer Webhook hinterlegt. Die bestehenden Einstellungen wurden nicht geändert.', 409);
         }
         if (!$connection) {
@@ -92,8 +116,14 @@ function kussWebhookActivate(PDO $pdo, int $owner, string $token, string $appSec
                 'webhook-url'=>$ownUrl,'webhook-secret'=>$secret,'webhook-active'=>true,
             ] + $mail,
         ]]);
-        $verified = kussRequest($token,'GET','/notification-settings')['data']['attributes'] ?? [];
-        if (($verified['webhook-url'] ?? '') !== $ownUrl || empty($verified['webhook-active'])) {
+        $readback = kussRequest($token,'GET','/notification-settings')['data'] ?? [];
+        $verified = kussWebhookSettingsAttributes($readback);
+        $verifiedUrl = trim((string)($verified['webhook-url'] ?? ''));
+        $active = filter_var($verified['webhook-active'] ?? null,FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE);
+        // Some contractor API responses acknowledge PATCH but omit the webhook configuration in GET.
+        // Accept an omitted value, but never a contradictory value from a complete readback.
+        if (($verifiedUrl !== '' && !kussWebhookSameEndpoint($verifiedUrl,$ownUrl))
+            || ($verifiedUrl !== '' && array_key_exists('webhook-active',$verified) && $active !== true)) {
             throw new RuntimeException('KUSS hat die automatische Benachrichtigung noch nicht bestätigt.', 502);
         }
         $pdo->prepare('UPDATE kuss_webhook_connections SET activated_at=UTC_TIMESTAMP() WHERE user_id=?')->execute([$owner]);

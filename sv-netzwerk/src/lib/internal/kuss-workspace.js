@@ -59,7 +59,7 @@ async function loadInbox({refreshList = false} = {}) {
   $('kuss-webhook-enable').hidden = inbox.active;
   $('kuss-webhook-status').hidden = false;
   feedback('kuss-webhook-status', inbox.active
-    ? 'Automatischer Auftragseingang aktiv.' + (inbox.unread ? ' Neue Aufträge: ' + inbox.unread + '.' : '')
+    ? 'Automatischer Auftragseingang aktiv.' + (inbox.unread ? ' Neue Aufträge: ' + inbox.unread + '.' : !inbox.received_at ? ' Die erste KUSS-Zustellung steht noch aus.' : '')
     : 'Automatischer Auftragseingang ist noch nicht aktiviert.');
   const list = $('kuss-new-jobs');
   list.replaceChildren(...inbox.jobs.map(job => {

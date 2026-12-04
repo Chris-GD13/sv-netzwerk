@@ -29,7 +29,7 @@ try {
         $write = $pdo->prepare('INSERT INTO kuss_incoming_jobs(user_id,job_id,received_at) VALUES(?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE job_id=VALUES(job_id)');
         $write->execute([$owner,$job]);
     }
-    $pdo->prepare('UPDATE kuss_webhook_connections SET received_at=UTC_TIMESTAMP() WHERE user_id=?')->execute([$owner]);
+    $pdo->prepare('UPDATE kuss_webhook_connections SET received_at=UTC_TIMESTAMP(), activated_at=COALESCE(activated_at,UTC_TIMESTAMP()) WHERE user_id=?')->execute([$owner]);
     $pdo->commit();
     http_response_code(204);
 } catch (InvalidArgumentException|JsonException) {

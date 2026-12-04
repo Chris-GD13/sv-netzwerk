@@ -48,4 +48,9 @@ check(kussWebhookNewJob($event) === '556', 'Assignment event uses the job identi
 check(kussWebhookNewJob(['action'=>'job_assigned','identifier'=>556]) === '556', 'Older assignment event resolves to the same job identifier');
 check(kussWebhookNewJob(['action'=>'events_message_created','identifier'=>556]) === null, 'Messages do not create new assignments');
 rejects(fn() => kussWebhookNewJob(['action'=>'events_job_created','identifier'=>'556/accept']), 'Webhook job ID is constrained');
+check(kussWebhookSettingsAttributes(['attribute'=>['webhookUrl'=>'https://example.invalid/inbox','webhook_active'=>true]]) === [
+    'webhook-url'=>'https://example.invalid/inbox','webhook-active'=>true,
+], 'Both provider settings representations resolve to the same fields');
+check(kussWebhookSameEndpoint('https://example.invalid/hook?connection=%61','https://example.invalid/hook?connection=a'), 'Provider URL escaping preserves the same receiver');
+check(!kussWebhookSameEndpoint('https://elsewhere.invalid/hook?connection=a','https://example.invalid/hook?connection=a'), 'Different receiver must never be treated as ours');
 echo "KUSS API tests passed\n";
