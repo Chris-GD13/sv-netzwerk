@@ -330,9 +330,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-04": {
+      "publication_id": "2026-12-04-schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme",
+      "article": {
+        "title": "Schornsteinbrand nach Rußbrand: Befund, Gebäudeschäden und Wiederinbetriebnahme trennen",
+        "slug": "schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/schornsteinbrand-russbrand-befund-gebaeudeschaeden-wiederinbetriebnahme/",
+        "status": "reserved",
+        "owner": "codex-website-20261204-0600",
+        "reserved_at": "2026-12-04T05:02:36.270Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-03T07:42:08.850Z",
+  "updated_at": "2026-12-04T05:02:36.270Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
