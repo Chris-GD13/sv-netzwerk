@@ -1619,6 +1619,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Wasserschaden im Pelletlager: CO-Gefahr, Quellung und Entsorgung fachlich trennen',
+    description: 'CO-Gefahr, aufgequollene Pellets, Lagerkonstruktion, Entleerung und Wiederinbetriebnahme nach einem Wassereintritt fachlich abgrenzen.',
+    href: '/fachwissen/wasserschaden-pelletlager-co-gefahr-quellung-entsorgung/',
+    category: 'Gebäudetechnik und Wasserschäden',
+    tags: ['Pelletlager', 'Wasserschaden', 'Kohlenmonoxid', 'Holzpellets', 'Heizungsanlage', 'Schadenabgrenzung'],
+    date: '2026-12-05',
+    publishedAt: '2026-12-05T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
