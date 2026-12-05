@@ -347,9 +347,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-05": {
+      "publication_id": "2026-12-05-wasserschaden-pelletlager-co-gefahr-quellung-entsorgung",
+      "article": {
+        "title": "Wasserschaden im Pelletlager: CO-Gefahr, Quellung und Entsorgung fachlich trennen",
+        "slug": "wasserschaden-pelletlager-co-gefahr-quellung-entsorgung",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/wasserschaden-pelletlager-co-gefahr-quellung-entsorgung/",
+        "status": "reserved",
+        "owner": "codex-website-20261205-0556",
+        "reserved_at": "2026-12-05T04:58:56.305Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-04T05:24:01.822Z",
+  "updated_at": "2026-12-05T04:58:56.305Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
