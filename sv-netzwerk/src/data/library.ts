@@ -1630,6 +1630,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Heizöltank nach Hochwasser: Auftrieb, Leckage und Gebäudekontamination fachlich trennen',
+    description: 'Auftrieb, Leckage, Heizölaustritt, Gebäudekontamination und Wiederinbetriebnahme nach Hochwasser fachlich abgrenzen.',
+    href: '/fachwissen/heizoeltank-hochwasser-auftrieb-leckage-gebaeudekontamination/',
+    category: 'Naturgefahren und Elementarschäden',
+    tags: ['Heizöltank', 'Hochwasser', 'Auftrieb', 'Heizöl', 'Kontamination', 'Schadenabgrenzung'],
+    date: '2026-12-06',
+    publishedAt: '2026-12-06T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
