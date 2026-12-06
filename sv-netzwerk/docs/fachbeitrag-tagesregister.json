@@ -364,9 +364,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-06": {
+      "publication_id": "2026-12-06-heizoeltank-hochwasser-auftrieb-leckage-gebaeudekontamination",
+      "article": {
+        "title": "Heizöltank nach Hochwasser: Auftrieb, Leckage und Gebäudekontamination fachlich trennen",
+        "slug": "heizoeltank-hochwasser-auftrieb-leckage-gebaeudekontamination",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/heizoeltank-hochwasser-auftrieb-leckage-gebaeudekontamination/",
+        "status": "reserved",
+        "owner": "codex-website-20261206-0600",
+        "reserved_at": "2026-12-06T05:03:08.084Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-05T05:16:42.000Z",
+  "updated_at": "2026-12-06T05:03:08.084Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
