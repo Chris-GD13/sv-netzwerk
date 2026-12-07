@@ -1641,6 +1641,17 @@ export const library: LibraryItem[] = [
     type: 'article',
     featured: false,
   },
+  {
+    title: 'Vereiste Dachentwässerung: Rückstau, Tauwasser und Abdichtungsschaden fachlich trennen',
+    description: 'Rückstau, Tauwasser, Schnee- und Eislast, Notentwässerung und Abdichtungsschäden an Flachdächern nachvollziehbar abgrenzen.',
+    href: '/fachwissen/vereiste-dachentwaesserung-rueckstau-tauwasser-abdichtungsschaden/',
+    category: 'Dach und Gebäudehülle',
+    tags: ['Dachentwässerung', 'Vereisung', 'Tauwasser', 'Flachdach', 'Notentwässerung', 'Schadenabgrenzung'],
+    date: '2026-12-07',
+    publishedAt: '2026-12-07T05:00:00.000Z',
+    type: 'article',
+    featured: false,
+  },
 ];
 
 export const PAGE_SIZE = 6;
