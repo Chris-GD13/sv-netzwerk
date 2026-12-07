@@ -381,9 +381,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-07": {
+      "publication_id": "2026-12-07-vereiste-dachentwaesserung-rueckstau-tauwasser-abdichtungsschaden",
+      "article": {
+        "title": "Vereiste Dachentwässerung: Rückstau, Tauwasser und Abdichtungsschaden fachlich trennen",
+        "slug": "vereiste-dachentwaesserung-rueckstau-tauwasser-abdichtungsschaden",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/vereiste-dachentwaesserung-rueckstau-tauwasser-abdichtungsschaden/",
+        "status": "reserved",
+        "owner": "codex-website-20261207-0600",
+        "reserved_at": "2026-12-07T05:05:31.605Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-06T05:24:16.986Z",
+  "updated_at": "2026-12-07T05:05:31.605Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
