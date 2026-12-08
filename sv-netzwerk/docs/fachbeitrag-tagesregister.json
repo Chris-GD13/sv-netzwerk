@@ -405,16 +405,19 @@
         "title": "Schneelast auf Photovoltaikanlagen: Modulschaden, Unterkonstruktion und Tragwerk fachlich trennen",
         "slug": "schneelast-photovoltaikanlage-modulschaden-unterkonstruktion-tragwerk",
         "url": "https://www.sv-netzwerk.eu/fachwissen/schneelast-photovoltaikanlage-modulschaden-unterkonstruktion-tragwerk/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261208-0600",
-        "reserved_at": "2026-12-08T05:05:26.579Z"
+        "reserved_at": "2026-12-08T05:05:26.579Z",
+        "commit": "d39e3a8aaf47f91c7a7ea3ef63c861ab9b8413c6",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/47992557639",
+        "verified_at": "2026-12-08T05:23:32.953Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-08T05:05:26.579Z",
+  "updated_at": "2026-12-08T05:23:32.953Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
