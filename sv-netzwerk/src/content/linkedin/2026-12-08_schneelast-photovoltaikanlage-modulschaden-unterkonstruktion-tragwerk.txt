@@ -1,0 +1,19 @@
+#Photovoltaik
+#Schneelast
+#PVModule
+#Unterkonstruktion
+#Tragwerk
+
+Nach hoher Schneelast wirkt ein verformter Modulrahmen oft wie der ganze Schaden. Tatsächlich kann der Befund auf das einzelne Modul begrenzt sein, das Montagesystem betreffen oder mit einer Verformung des Dachs zusammenhängen.
+
+Entscheidend ist nicht nur die sichtbare Schneehöhe. Nasser Altschnee, Eis, Verwehungen und Anhäufungen an unteren Modulrändern erzeugen sehr unterschiedliche Lasten. Werden einzelne Felder vorschnell geräumt, verändert sich genau der Zustand, der für die Ursachenprüfung wichtig ist.
+
+Deshalb beginnt die Dokumentation vor der Entlastung. Schneeverteilung, Modulränder, Klemmen, Schienen, Dachanbindung und erkennbare Verformungen müssen räumlich zugeordnet werden. Nach der Räumung zeigt der Vergleich, welche Auffälligkeiten zurückgehen und welche bleibend sind.
+
+Der neue Fachbeitrag erläutert, wie Modulschaden, Unterkonstruktion, Dachhaut, Tragwerk und elektrische Sicherheit fachlich getrennt geprüft werden.
+
+https://www.sv-netzwerk.eu/fachwissen/schneelast-photovoltaikanlage-modulschaden-unterkonstruktion-tragwerk/
+
+#Photovoltaik #Schneelast #PVModule #Unterkonstruktion #Tragwerk
+
+Status: vorbereitet, nicht veröffentlicht.

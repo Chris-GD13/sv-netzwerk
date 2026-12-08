@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Schneelast auf Photovoltaikanlagen: Modulschaden, Unterkonstruktion und Tragwerk fachlich trennen',
+    description: 'Wie nach hoher oder ungleichmäßiger Schneelast Photovoltaikmodule, Montagesystem, Dachhaut und Tragwerk getrennt dokumentiert und fachlich bewertet werden.',
+    href: '/fachwissen/schneelast-photovoltaikanlage-modulschaden-unterkonstruktion-tragwerk/',
+    category: 'Photovoltaik und Gebäudetechnik',
+    tags: ['Photovoltaik', 'Schneelast', 'PV-Module', 'Unterkonstruktion', 'Tragwerk', 'Beweissicherung'],
+    date: '2026-12-08',
+    publishedAt: '2026-12-08T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Schlussrechnung nach der Schadensanierung: Aufmaß, Nachträge und Restarbeiten trennen',
     description: 'Wie Schlussrechnungen nach einer Schadensanierung anhand von Aufmaß, ausgeführten Leistungen, Nachträgen und offenen Restarbeiten nachvollziehbar geprüft werden.',
     href: '/fachwissen/schlussrechnung-schadensanierung-aufmass-nachtraege-restarbeiten/',

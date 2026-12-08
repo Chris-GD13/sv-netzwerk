@@ -1,3 +1,9 @@
+## 2026-12-08 – Fachbeitrag zur Schneelast auf Photovoltaikanlagen ergänzt
+
+- Neuen Fachbeitrag „Schneelast auf Photovoltaikanlagen: Modulschaden, Unterkonstruktion und Tragwerk fachlich trennen“ unter bestätigter Tagesreservierung ergänzt.
+- Modul, Montagesystem, Dachanbindung, Tragwerk, elektrische Sicherheit und Räumung werden als getrennte Prüffelder beschrieben; ein reales redaktionelles Beitragsbild wurde eingebunden.
+- Quellenstand: BBK, DGUV sowie DIN-/IEC-Nachweise zu Schneelasten und PV-Modulen; LinkedIn-Begleittext bleibt vorbereitet und nicht veröffentlicht.
+
 ## 2026-12-03 – Erdrutsch-Fachbeitrag bereitgestellt
 
 - Vorhandenen Tagesbeitrag zum BGH-Urteil IV ZR 41/26 und zur fachlichen Erdrutschprüfung übernommen; kein zweiter Beitrag erstellt.
