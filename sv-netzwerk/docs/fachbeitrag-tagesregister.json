@@ -415,9 +415,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-09": {
+      "publication_id": "2026-12-09-waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden",
+      "article": {
+        "title": "Vereisung am Wärmepumpen-Außengerät: Abtaubetrieb, Abflussstörung und Gebäudeschaden trennen",
+        "slug": "waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden/",
+        "status": "reserved",
+        "owner": "codex-website-20261209-0600",
+        "reserved_at": "2026-12-09T05:07:19.651Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-08T05:23:32.953Z",
+  "updated_at": "2026-12-09T05:07:19.651Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
