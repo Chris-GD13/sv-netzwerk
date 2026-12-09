@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Vereisung am Wärmepumpen-Außengerät: Abtaubetrieb, Abflussstörung und Gebäudeschaden trennen',
+    description: 'Wie normaler Reifansatz, eine technische Abtaustörung, ein behinderter Kondensatablauf und mögliche Feuchtefolgen am Gebäude nachvollziehbar abgegrenzt werden.',
+    href: '/fachwissen/waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden/',
+    category: 'Gebäudetechnik und Schadenregulierung',
+    tags: ['Wärmepumpe', 'Vereisung', 'Abtauwasser', 'Kondensatablauf', 'Gebäudetechnik', 'Schadenabgrenzung'],
+    date: '2026-12-09',
+    publishedAt: '2026-12-09T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Schneelast auf Photovoltaikanlagen: Modulschaden, Unterkonstruktion und Tragwerk fachlich trennen',
     description: 'Wie nach hoher oder ungleichmäßiger Schneelast Photovoltaikmodule, Montagesystem, Dachhaut und Tragwerk getrennt dokumentiert und fachlich bewertet werden.',
     href: '/fachwissen/schneelast-photovoltaikanlage-modulschaden-unterkonstruktion-tragwerk/',

@@ -1,3 +1,9 @@
+## 2026-12-09 – Fachbeitrag zu Vereisung an Wärmepumpen ergänzt
+
+- Neuen Fachbeitrag „Vereisung am Wärmepumpen-Außengerät: Abtaubetrieb, Abflussstörung und Gebäudeschaden trennen“ unter bestätigter Tagesreservierung ergänzt.
+- Reifansatz, Abtauvorgang, Kondensatablauf, Feuchteweg, Fachprüfung und Kosten werden als getrennte Prüffelder beschrieben; ein reales redaktionelles Beitragsbild wurde eingebunden.
+- Quellenstand: Bundesverband Wärmepumpe, DIN Media und VDI 4645:2023-04; LinkedIn-Begleittext bleibt vorbereitet und nicht veröffentlicht.
+
 ## 2026-12-08 – Fachbeitrag zur Schneelast auf Photovoltaikanlagen ergänzt
 
 - Neuen Fachbeitrag „Schneelast auf Photovoltaikanlagen: Modulschaden, Unterkonstruktion und Tragwerk fachlich trennen“ unter bestätigter Tagesreservierung ergänzt.

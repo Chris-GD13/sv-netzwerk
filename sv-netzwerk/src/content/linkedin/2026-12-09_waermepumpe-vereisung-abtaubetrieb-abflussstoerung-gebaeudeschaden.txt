@@ -1,0 +1,11 @@
+Reif am Außengerät einer Luft-Wasser-Wärmepumpe ist bei feuchtkalter Witterung zunächst kein Defekt. Der Verdampfer wird im Betrieb zyklisch abgetaut. Für die Schadenprüfung beginnt die eigentliche Frage dort, wo Eis bestehen bleibt, Wasser nicht frei abläuft oder angrenzende Bauteile betroffen sein könnten.
+
+Entscheidend ist die Trennung von vier Ebenen: normaler Reifansatz, technische Abtaustörung, behinderter Kondensatablauf und ein tatsächlich nachgewiesener Gebäudeschaden. Ein Foto der Eisfläche allein beantwortet keine dieser Fragen. Betriebszustand, zeitlicher Verlauf, Fehlercodes, Ablaufweg und Feuchtepfad müssen zusammenpassen.
+
+Der neue Fachbeitrag zeigt, wie Vereisungsmuster, Abtauwasser, Aufstellbereich und Gebäudesockel dokumentiert werden, welche Fachgrenzen bei Elektro- und Kältekreisarbeiten gelten und wie Reparatur, Wartung und Verbesserung in der Kostenprüfung auseinandergehalten werden.
+
+https://www.sv-netzwerk.eu/fachwissen/waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden/
+
+#Wärmepumpe #Gebäudetechnik #Vereisung #Schadenregulierung #Sachverständiger
+
+Status: prepared-not-posted
