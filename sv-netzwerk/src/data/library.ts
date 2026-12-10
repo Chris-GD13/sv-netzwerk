@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Tausalzschäden in Tiefgaragen: Feuchteeintrag, Risse und Bewehrungskorrosion fachlich trennen',
+    description: 'Wie chloridhaltiges Schmelzwasser, Risse, Betonbefund und mögliche Bewehrungskorrosion räumlich untersucht und von Vorschäden sowie reiner Oberflächenabnutzung abgegrenzt werden.',
+    href: '/fachwissen/tausalz-tiefgarage-feuchteeintrag-risse-bewehrungskorrosion/',
+    category: 'Betonbau und Schadenregulierung',
+    tags: ['Tiefgarage', 'Tausalz', 'Chloride', 'Bewehrungskorrosion', 'Betoninstandsetzung', 'Rissprüfung', 'Kostenprüfung'],
+    date: '2026-12-10',
+    publishedAt: '2026-12-10T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Vereisung am Wärmepumpen-Außengerät: Abtaubetrieb, Abflussstörung und Gebäudeschaden trennen',
     description: 'Wie normaler Reifansatz, eine technische Abtaustörung, ein behinderter Kondensatablauf und mögliche Feuchtefolgen am Gebäude nachvollziehbar abgegrenzt werden.',
     href: '/fachwissen/waermepumpe-vereisung-abtaubetrieb-abflussstoerung-gebaeudeschaden/',
