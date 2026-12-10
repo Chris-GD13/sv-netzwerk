@@ -432,9 +432,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-10": {
+      "publication_id": "2026-12-10-tausalz-tiefgarage-feuchteeintrag-risse-bewehrungskorrosion",
+      "article": {
+        "title": "Tausalzschäden in Tiefgaragen: Feuchteeintrag, Risse und Bewehrungskorrosion fachlich trennen",
+        "slug": "tausalz-tiefgarage-feuchteeintrag-risse-bewehrungskorrosion",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/tausalz-tiefgarage-feuchteeintrag-risse-bewehrungskorrosion/",
+        "status": "reserved",
+        "owner": "codex-website-20261210-0602",
+        "reserved_at": "2026-12-10T05:02:00.000Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-09T05:24:34.441Z",
+  "updated_at": "2026-12-10T05:02:00.000Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
