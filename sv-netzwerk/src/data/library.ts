@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Frostschäden an Balkonfliesen: Belag, Fugen, Abdichtung und Untergrund fachlich trennen',
+    description: 'Wie gerissene oder hohle Balkonfliesen, Fugen, Abdichtung, Gefälle und Untergrund nach Frost- und Feuchtebeanspruchung schichtbezogen untersucht werden.',
+    href: '/fachwissen/frostschaeden-balkonfliesen-belag-fugen-abdichtung-untergrund/',
+    category: 'Gebäudehülle und Abdichtung',
+    tags: ['Balkon', 'Frostschaden', 'Fliesen', 'Abdichtung', 'Fugen', 'Feuchte', 'Schadenabgrenzung', 'Kostenprüfung'],
+    date: '2026-12-11',
+    publishedAt: '2026-12-11T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Tausalzschäden in Tiefgaragen: Feuchteeintrag, Risse und Bewehrungskorrosion fachlich trennen',
     description: 'Wie chloridhaltiges Schmelzwasser, Risse, Betonbefund und mögliche Bewehrungskorrosion räumlich untersucht und von Vorschäden sowie reiner Oberflächenabnutzung abgegrenzt werden.',
     href: '/fachwissen/tausalz-tiefgarage-feuchteeintrag-risse-bewehrungskorrosion/',
