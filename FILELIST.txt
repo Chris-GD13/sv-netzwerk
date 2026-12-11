@@ -60,7 +60,7 @@
 ./sv-netzwerk/assets/img/susanne-waechter-hero-crop.jpeg
 ./sv-netzwerk/assets/img/susanne-waechter-v2.jpeg
 ./sv-netzwerk/assets/img/susanne-waechter.jpeg
-./sv-netzwerk/assets/img/sv-netzwerk-header-logo.png
+./sv-netzwerk/assets/img/sv-netzwerk-logo-orange.png
 ./sv-netzwerk/assets/img/team-sv-netzwerk-2026.jpeg
 ./sv-netzwerk/assets/js/site.js
 ./sv-netzwerk/astro.config.mjs
