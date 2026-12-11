@@ -456,16 +456,19 @@
         "title": "Frostschäden an Balkonfliesen: Belag, Fugen, Abdichtung und Untergrund fachlich trennen",
         "slug": "frostschaeden-balkonfliesen-belag-fugen-abdichtung-untergrund",
         "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-balkonfliesen-belag-fugen-abdichtung-untergrund/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261211-0555",
-        "reserved_at": "2026-12-11T04:58:34.105Z"
+        "reserved_at": "2026-12-11T04:58:34.105Z",
+        "commit": "8830ae28af80e39be20581a382e2899654dacbe6",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/48718075577",
+        "verified_at": "2026-12-11T05:16:22.276Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-11T04:58:34.105Z",
+  "updated_at": "2026-12-11T05:16:22.276Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
