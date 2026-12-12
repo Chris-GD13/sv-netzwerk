@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Bauablaufstörungen nachweisen: Was den Termin verschiebt und Mehrkosten auslöst',
+    description: 'Wie sich Bauablaufstörungen anhand des Soll-Ist-Vergleichs belegen, Mehrkosten zuordnen und Verzögerungen bei der Wiederherstellung nach Gebäudeschäden prüfen lassen.',
+    href: '/fachwissen/bauablaufstoerung-soll-ist-kausalitaet-mehrkosten/',
+    category: 'Bau und Schadenregulierung',
+    tags: ['Bauablaufstörung', 'Soll-Ist-Vergleich', 'Behinderung', 'Mehrkosten', 'Wiederherstellung', 'VOB/B'],
+    date: '2026-12-12',
+    publishedAt: '2026-12-12T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Frostschäden an Balkonfliesen: Belag, Fugen, Abdichtung und Untergrund fachlich trennen',
     description: 'Wie gerissene oder hohle Balkonfliesen, Fugen, Abdichtung, Gefälle und Untergrund nach Frost- und Feuchtebeanspruchung schichtbezogen untersucht werden.',
     href: '/fachwissen/frostschaeden-balkonfliesen-belag-fugen-abdichtung-untergrund/',
