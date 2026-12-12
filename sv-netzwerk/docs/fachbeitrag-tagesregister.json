@@ -466,9 +466,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-12": {
+      "publication_id": "2026-12-12-bauablaufstoerung-soll-ist-kausalitaet-mehrkosten",
+      "article": {
+        "title": "Bauablaufstörungen nachweisen: Was den Termin verschiebt und Mehrkosten auslöst",
+        "slug": "bauablaufstoerung-soll-ist-kausalitaet-mehrkosten",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/bauablaufstoerung-soll-ist-kausalitaet-mehrkosten/",
+        "status": "reserved",
+        "owner": "codex-website-20261212-0600",
+        "reserved_at": "2026-12-12T05:01:01.876Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-11T05:16:22.276Z",
+  "updated_at": "2026-12-12T05:01:01.876Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
