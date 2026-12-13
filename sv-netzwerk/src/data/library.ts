@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Mobile Heizgeräte bei der Gebäudetrocknung: Wärme, Feuchte und Verbrennungsgase sicher trennen',
+    description: 'Wie mobile Heizgeräte, Entfeuchtung, Luftführung, elektrische Versorgung und Verbrennungsgase bei der Gebäudetrocknung fachlich und kostenmäßig geprüft werden.',
+    href: '/fachwissen/mobile-heizgeraete-gebaeudetrocknung-waerme-feuchte-verbrennungsgase/',
+    category: 'Sanierungsplanung und Trocknung',
+    tags: ['Gebäudetrocknung', 'Heizgerät', 'Bautrocknung', 'Raumluft', 'Kohlenmonoxid', 'Feuchtemessung', 'Arbeitsschutz', 'Kostenprüfung'],
+    date: '2026-12-13',
+    publishedAt: '2026-12-13T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Bauablaufstörungen nachweisen: Was den Termin verschiebt und Mehrkosten auslöst',
     description: 'Wie sich Bauablaufstörungen anhand des Soll-Ist-Vergleichs belegen, Mehrkosten zuordnen und Verzögerungen bei der Wiederherstellung nach Gebäudeschäden prüfen lassen.',
     href: '/fachwissen/bauablaufstoerung-soll-ist-kausalitaet-mehrkosten/',
