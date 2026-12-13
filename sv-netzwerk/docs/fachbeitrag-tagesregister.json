@@ -490,16 +490,19 @@
         "title": "Mobile Heizgeräte bei der Gebäudetrocknung: Wärme, Feuchte und Verbrennungsgase sicher trennen",
         "slug": "mobile-heizgeraete-gebaeudetrocknung-waerme-feuchte-verbrennungsgase",
         "url": "https://www.sv-netzwerk.eu/fachwissen/mobile-heizgeraete-gebaeudetrocknung-waerme-feuchte-verbrennungsgase/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261213-0600",
-        "reserved_at": "2026-12-13T05:04:20.546Z"
+        "reserved_at": "2026-12-13T05:04:20.546Z",
+        "commit": "b2befef34cacfca2c9ddbe30d7dc958ee6ffef0c",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/49070544873",
+        "verified_at": "2026-12-13T05:21:59.731Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-13T05:04:20.546Z",
+  "updated_at": "2026-12-13T05:21:59.731Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
@@ -570,4 +573,4 @@
       }
     }
   }
-}
+}\n
