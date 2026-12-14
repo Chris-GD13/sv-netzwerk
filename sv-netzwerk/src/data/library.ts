@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Unterdecken nach Wasserschäden: Bekleidung, Tragprofile, Dämmung und Installationen fachlich trennen',
+    description: 'Wie Deckenbekleidung, Unterkonstruktion, Dämmstoffe, Deckenhohlraum und Installationen nach einem Wasserschaden getrennt geprüft und kostenmäßig abgegrenzt werden.',
+    href: '/fachwissen/unterdecken-wasserschaden-bekleidung-tragprofile-daemmung-installationen/',
+    category: 'Leitungswasser und Feuchte',
+    tags: ['Unterdecke', 'Wasserschaden', 'Gipskarton', 'Deckenhohlraum', 'Dämmstoff', 'Elektroinstallation', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-14',
+    publishedAt: '2026-12-14T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Mobile Heizgeräte bei der Gebäudetrocknung: Wärme, Feuchte und Verbrennungsgase sicher trennen',
     description: 'Wie mobile Heizgeräte, Entfeuchtung, Luftführung, elektrische Versorgung und Verbrennungsgase bei der Gebäudetrocknung fachlich und kostenmäßig geprüft werden.',
     href: '/fachwissen/mobile-heizgeraete-gebaeudetrocknung-waerme-feuchte-verbrennungsgase/',
