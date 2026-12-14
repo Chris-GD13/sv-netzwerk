@@ -507,16 +507,19 @@
         "title": "Unterdecken nach Wasserschäden: Bekleidung, Tragprofile, Dämmung und Installationen fachlich trennen",
         "slug": "unterdecken-wasserschaden-bekleidung-tragprofile-daemmung-installationen",
         "url": "https://www.sv-netzwerk.eu/fachwissen/unterdecken-wasserschaden-bekleidung-tragprofile-daemmung-installationen/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261214-0600",
-        "reserved_at": "2026-12-14T05:01:42.575Z"
+        "reserved_at": "2026-12-14T05:01:42.575Z",
+        "commit": "b4f026084b616107c8b31ab11477bfda38018faf",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/49217415041",
+        "verified_at": "2026-12-14T05:24:08.656Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-14T05:01:42.575Z",
+  "updated_at": "2026-12-14T05:24:08.656Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
