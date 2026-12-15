@@ -524,16 +524,19 @@
         "title": "Frostschäden am Außenputz: Feuchteursache, Hohllagen, Salzbelastung und Untergrund fachlich trennen",
         "slug": "frostschaeden-aussenputz-feuchteursache-hohllagen-salzbelastung-untergrund",
         "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-aussenputz-feuchteursache-hohllagen-salzbelastung-untergrund/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261215-0600",
-        "reserved_at": "2026-12-15T05:05:53.112Z"
+        "reserved_at": "2026-12-15T05:05:53.112Z",
+        "commit": "deb1dfc27287178edd88c9056944b482d5e9bcce",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/49469392174",
+        "verified_at": "2026-12-15T05:23:32.210Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-15T05:05:53.112Z",
+  "updated_at": "2026-12-15T05:23:32.210Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
