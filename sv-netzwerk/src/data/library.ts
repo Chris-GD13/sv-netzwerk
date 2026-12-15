@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Frostschäden am Außenputz: Feuchteursache, Hohllagen, Salzbelastung und Untergrund fachlich trennen',
+    description: 'Wie Feuchteweg, Putzlagen, Hohllagen, Salzbelastung und Untergrund bei Frostschäden an Fassaden getrennt geprüft und kostenmäßig abgegrenzt werden.',
+    href: '/fachwissen/frostschaeden-aussenputz-feuchteursache-hohllagen-salzbelastung-untergrund/',
+    category: 'Gebäudehülle und Abdichtung',
+    tags: ['Außenputz', 'Frostschaden', 'Fassade', 'Feuchte', 'Hohllage', 'Salzbelastung', 'Putzgrund', 'Kostenprüfung'],
+    date: '2026-12-15',
+    publishedAt: '2026-12-15T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Unterdecken nach Wasserschäden: Bekleidung, Tragprofile, Dämmung und Installationen fachlich trennen',
     description: 'Wie Deckenbekleidung, Unterkonstruktion, Dämmstoffe, Deckenhohlraum und Installationen nach einem Wasserschaden getrennt geprüft und kostenmäßig abgegrenzt werden.',
     href: '/fachwissen/unterdecken-wasserschaden-bekleidung-tragprofile-daemmung-installationen/',
