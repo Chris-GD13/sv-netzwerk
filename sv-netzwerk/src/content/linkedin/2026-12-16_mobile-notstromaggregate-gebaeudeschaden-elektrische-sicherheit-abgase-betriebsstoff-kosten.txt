@@ -1,0 +1,15 @@
+Ein Notstromaggregat kann nach einem Gebäudeschaden Pumpen, Trocknungsgeräte oder betriebsnotwendige Verbraucher versorgen. Ein laufender Motor und beleuchtete Räume beweisen aber noch keinen sicheren oder wirtschaftlich nachvollziehbaren Betrieb.
+
+Entscheidend ist zuerst das Versorgungskonzept. Werden einzelne Geräte direkt angeschlossen oder wird eine vorbereitete Gebäudeanlage gespeist? Schutzmaßnahmen, Umschalteinrichtung, Erdung und Prüfung müssen zur gewählten Betriebsart passen.
+
+Der Aufstellort ist ebenso wichtig. Verbrennungsmotoren gehören grundsätzlich ins Freie. Abgase dürfen nicht über Türen, Fenster, Lüftungsöffnungen oder Lichtschächte in das Gebäude gelangen. Kohlenmonoxid ist farb- und geruchlos; eine Geruchswahrnehmung schützt deshalb nicht.
+
+Für die Kostenprüfung müssen Aggregatleistung, angeschlossene Verbraucher, Betriebsstunden, Mietdauer und Kraftstoffverbrauch zum tatsächlichen Schaden- und Sanierungsablauf passen. Eine technische Reserve kann erforderlich sein, braucht aber ein nachvollziehbares Bereitschaftskonzept.
+
+Der neue Fachbeitrag zeigt, wie elektrische Einbindung, Abgasgefahr, Betriebsstoff, Einsatzdauer und Kosten getrennt dokumentiert und fachlich bewertet werden.
+
+https://www.sv-netzwerk.eu/fachwissen/mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten/
+
+#Notstromaggregat #Ersatzstrom #Elektrosicherheit #Gebäudeschaden #Schadenregulierung
+
+Status: prepared-not-posted

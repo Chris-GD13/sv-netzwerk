@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Mobile Notstromaggregate im Gebäudeschaden: elektrische Sicherheit, Abgase, Betriebsstoff und Kosten fachlich trennen',
+    description: 'Wie Versorgungskonzept, elektrische Schutzmaßnahmen, Aufstellort, Abgase, Betriebsstoff und Einsatzkosten mobiler Notstromaggregate nachvollziehbar geprüft werden.',
+    href: '/fachwissen/mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten/',
+    category: 'Gebäudetechnik und Brandschutz',
+    tags: ['Notstromaggregat', 'Ersatzstrom', 'Elektrosicherheit', 'Kohlenmonoxid', 'Betriebsstoff', 'Gefährdungsbeurteilung', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-16',
+    publishedAt: '2026-12-16T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Frostschäden am Außenputz: Feuchteursache, Hohllagen, Salzbelastung und Untergrund fachlich trennen',
     description: 'Wie Feuchteweg, Putzlagen, Hohllagen, Salzbelastung und Untergrund bei Frostschäden an Fassaden getrennt geprüft und kostenmäßig abgegrenzt werden.',
     href: '/fachwissen/frostschaeden-aussenputz-feuchteursache-hohllagen-salzbelastung-untergrund/',
