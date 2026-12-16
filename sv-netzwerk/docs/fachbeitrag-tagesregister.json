@@ -534,9 +534,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-16": {
+      "publication_id": "2026-12-16-mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten",
+      "article": {
+        "title": "Mobile Notstromaggregate im Gebäudeschaden: elektrische Sicherheit, Abgase, Betriebsstoff und Kosten fachlich trennen",
+        "slug": "mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten/",
+        "status": "reserved",
+        "owner": "codex-website-20261216-0600",
+        "reserved_at": "2026-12-16T04:58:12.914Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-15T05:23:32.210Z",
+  "updated_at": "2026-12-16T04:58:12.914Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
