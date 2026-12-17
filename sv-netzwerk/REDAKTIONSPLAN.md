@@ -1,5 +1,25 @@
 # Redaktionsplan
 
+## Redaktioneller Themenvorschlag vom 17.12.2026 (offen)
+
+**Arbeitstitel:** Wasser aus der Decke: Warum die Austrittsstelle allein keinen Leitungswasserschaden beweist
+
+**Einordnung:** Nutzerseitig vorgeschlagenes Thema für einen der nächsten regulären Fachbeiträge. Kein festes Veröffentlichungsdatum, keine zusätzliche Veröffentlichung. Nur einen künftig freien redaktionellen Tagesplatz nutzen, wenn keine bereits verbindlich vorgegebene oder reservierte Veröffentlichung entgegensteht. Bestehende Tagesregister-, Live-Prüfungs- und LinkedIn-Freigaberegeln bleiben unverändert.
+
+**Fachlicher Ansatz:** Ausgangspunkt ist das Endurteil des LG Nürnberg-Fürth vom 09.04.2026, Az. 2 O 851/23 (BeckRS 2026, 27662). Im entschiedenen Fall war der Wassereintritt aus der Decke belegt. Ein erst Monate später festgestellter Abwasserrohrbruch ließ sich jedoch nicht hinreichend sicher als schadenursächlich nachweisen. Starkregen, ein undichter Flachdachablauf und Rückstau waren konkurrierende Ursachen. Der Beitrag soll anhand dieses veröffentlichten Gerichtsfalls zeigen, wie Austrittsstelle, Wasserherkunft, technischer Fließweg, zeitliche Zuordnung und Schadenursache getrennt zu prüfen und Beweisstücke rechtzeitig zu sichern sind. Ein später festgestellter Rohrdefekt oder ein Geruch allein genügt nicht für die kausale Zuordnung zum Schadenereignis. Keine erfundenen eigenen Fälle.
+
+**Rechtliche Grenze:** Das Gericht verlangte für den Nachweis des behaupteten Versicherungsfalls die Überzeugungsbildung nach § 286 ZPO; § 287 ZPO ersetzte den fehlenden Nachweis eines versicherten Ereignisses nicht. Die hilfsweise geprüfte Ausschlussklausel für Witterungsniederschläge und dadurch verursachten Rückstau betraf die konkreten Vertragsbedingungen des Falls. Keine pauschale Übertragung auf andere Versicherungsverträge oder Elementardeckungen. Sachverständige Befunde und versicherungsrechtliche Deckungsprüfung ausdrücklich unterscheiden.
+
+**Quellen für die Beitragserstellung (Volltext und Rechtsgrundlagen):**
+
+LG Nürnberg-Fürth, Endurteil vom 09.04.2026, 2 O 851/23, BeckRS 2026, 27662. Öffentlich zugängliche Volltextwiedergabe: https://recht.nulegal.eu/rechtsprechung/lg-nuernberg-fuerth/2026-04-09/2-o-851-23 . Verweis auf Volltextveröffentlichungen einschließlich BAYERN | RECHT: https://dejure.org/2026,32939 .
+
+§ 286 ZPO: https://www.gesetze-im-internet.de/zpo/__286.html
+
+§ 287 ZPO: https://www.gesetze-im-internet.de/zpo/__287.html
+
+**Bildidee:** Eigenständiges realistisches Symbolbild einer Deckenleuchte mit austretendem Wasser in einem gewerblichen Innenraum. Keine Übernahme des LinkedIn-Bildes oder eines fremden Porträts; das Motiv darf keine bestimmte Wasserherkunft suggerieren.
+
 ## Schwerpunktfenster 22.07.2026 bis ca. 22.08.2026
 
 Für vier Wochen liegt der redaktionelle Fokus auf **Kumul- und Unwetterschäden in Deutschland**. Inhalte bleiben sachlich, fachlich und nachvollziehbar. Maßgeblich sind reale Unwetterlagen und der konkrete Nutzen für Versicherer, Schadenregulierer, Sachverständige und Geschädigte.
