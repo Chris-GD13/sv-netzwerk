@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Brandabschottungen nach Wasser- und Rückbauschäden: Systemnachweis, Durchnässung und Wiederherstellung fachlich trennen',
+    description: 'Wie Systemnachweis, Wasserbeanspruchung, Leitungsbelegung, Rückbau und Wiederherstellung beschädigter Brandabschottungen fachlich und kostenmäßig geprüft werden.',
+    href: '/fachwissen/brandabschottungen-wasser-rueckbauschaden-systemnachweis-durchnaessung-wiederherstellung/',
+    category: 'Gebäudetechnik und Brandschutz',
+    tags: ['Brandabschottung', 'Brandschutz', 'Leitungsdurchführung', 'Wasserschaden', 'Rückbau', 'Systemnachweis', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-17',
+    publishedAt: '2026-12-17T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Mobile Notstromaggregate im Gebäudeschaden: elektrische Sicherheit, Abgase, Betriebsstoff und Kosten fachlich trennen',
     description: 'Wie Versorgungskonzept, elektrische Schutzmaßnahmen, Aufstellort, Abgase, Betriebsstoff und Einsatzkosten mobiler Notstromaggregate nachvollziehbar geprüft werden.',
     href: '/fachwissen/mobile-notstromaggregate-gebaeudeschaden-elektrische-sicherheit-abgase-betriebsstoff-kosten/',
