@@ -551,9 +551,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-17": {
+      "publication_id": "2026-12-17-brandabschottungen-wasser-rueckbauschaden-systemnachweis-durchnaessung-wiederherstellung",
+      "article": {
+        "title": "Brandabschottungen nach Wasser- und Rückbauschäden: Systemnachweis, Durchnässung und Wiederherstellung fachlich trennen",
+        "slug": "brandabschottungen-wasser-rueckbauschaden-systemnachweis-durchnaessung-wiederherstellung",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/brandabschottungen-wasser-rueckbauschaden-systemnachweis-durchnaessung-wiederherstellung/",
+        "status": "reserved",
+        "owner": "codex-website-20261217-0600",
+        "reserved_at": "2026-12-17T04:59:27.239Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-16T05:22:02.742Z",
+  "updated_at": "2026-12-17T04:59:27.239Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
