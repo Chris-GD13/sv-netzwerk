@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Wasser aus der Decke: Warum die Austrittsstelle allein keinen Leitungswasserschaden beweist',
+    description: 'Wie Wasserherkunft, Fließweg, Rohrbefund, Niederschlag und Rückstau anhand des Schadenzeitpunkts fachlich und versicherungstechnisch abgegrenzt werden.',
+    href: '/fachwissen/wasser-aus-der-decke-leitungswasser-niederschlag-rueckstau-ursachenbeweis/',
+    category: 'Leitungswasser und Feuchte',
+    tags: ['Leitungswasser', 'Niederschlag', 'Rückstau', 'Rohrbruch', 'Ursachenbeweis', 'Beweissicherung', 'Deckungsprüfung', 'Kostenprüfung'],
+    date: '2026-12-18',
+    publishedAt: '2026-12-18T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Brandabschottungen nach Wasser- und Rückbauschäden: Systemnachweis, Durchnässung und Wiederherstellung fachlich trennen',
     description: 'Wie Systemnachweis, Wasserbeanspruchung, Leitungsbelegung, Rückbau und Wiederherstellung beschädigter Brandabschottungen fachlich und kostenmäßig geprüft werden.',
     href: '/fachwissen/brandabschottungen-wasser-rueckbauschaden-systemnachweis-durchnaessung-wiederherstellung/',
