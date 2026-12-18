@@ -575,16 +575,19 @@
         "title": "Wasser aus der Decke: Warum die Austrittsstelle allein keinen Leitungswasserschaden beweist",
         "slug": "wasser-aus-der-decke-leitungswasser-niederschlag-rueckstau-ursachenbeweis",
         "url": "https://www.sv-netzwerk.eu/fachwissen/wasser-aus-der-decke-leitungswasser-niederschlag-rueckstau-ursachenbeweis/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261218-0600",
-        "reserved_at": "2026-12-18T05:04:42.863Z"
+        "reserved_at": "2026-12-18T05:04:42.863Z",
+        "commit": "439b73dc66e2df020ea66181418cba7e4b1d5d3a",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/50230151261",
+        "verified_at": "2026-12-18T05:20:04.037Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-18T05:04:42.863Z",
+  "updated_at": "2026-12-18T05:20:04.037Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
