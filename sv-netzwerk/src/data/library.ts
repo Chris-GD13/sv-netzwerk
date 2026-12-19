@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Risse im Estrich: Fugenfunktion, Rissbewegung und Sanierungsgrenzen fachlich prüfen',
+    description: 'Wie Estrichaufbau, Rissverlauf, Fugenfunktion, Bewegungen, Belegreife und Grenzen einer örtlichen Reparatur fachlich und kostenmäßig beurteilt werden.',
+    href: '/fachwissen/estrichrisse-fugen-rissbewegung-untergrund-sanierungsgrenzen/',
+    category: 'Oberflächen und Innenausbau',
+    tags: ['Estrich', 'Rissbefund', 'Bewegungsfugen', 'Fußbodenheizung', 'Belegreife', 'Untergrund', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-19',
+    publishedAt: '2026-12-19T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Wasser aus der Decke: Warum die Austrittsstelle allein keinen Leitungswasserschaden beweist',
     description: 'Wie Wasserherkunft, Fließweg, Rohrbefund, Niederschlag und Rückstau anhand des Schadenzeitpunkts fachlich und versicherungstechnisch abgegrenzt werden.',
     href: '/fachwissen/wasser-aus-der-decke-leitungswasser-niederschlag-rueckstau-ursachenbeweis/',
