@@ -592,16 +592,19 @@
         "title": "Risse im Estrich: Fugenfunktion, Rissbewegung und Sanierungsgrenzen fachlich prüfen",
         "slug": "estrichrisse-fugen-rissbewegung-untergrund-sanierungsgrenzen",
         "url": "https://www.sv-netzwerk.eu/fachwissen/estrichrisse-fugen-rissbewegung-untergrund-sanierungsgrenzen/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261219-0600",
-        "reserved_at": "2026-12-19T04:56:28.465Z"
+        "reserved_at": "2026-12-19T04:56:28.465Z",
+        "commit": "d88c0e8df5cfd20e2ae8f80e039c61cba529349d",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/50446308540",
+        "verified_at": "2026-12-19T05:10:58.585Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-19T04:56:28.465Z",
+  "updated_at": "2026-12-19T05:10:58.585Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
