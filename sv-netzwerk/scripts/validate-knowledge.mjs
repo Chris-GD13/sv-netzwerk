@@ -150,9 +150,12 @@ if (useDist) {
     if (!sitemap.includes(route)) errors.push(`${entry.file}: nicht in der Sitemap`);
     const links = [...entry.parsed.body.matchAll(/\]\((\/[^)#?]+\/?)(?:[?#][^)]*)?\)/g)].map((match) => match[1]);
     for (const href of links) {
-      const target = href === '/'
-        ? path.join(root, 'dist', 'index.html')
-        : path.join(root, 'dist', href.replace(/^\//, ''), 'index.html');
+      // Downloads and Markdown images target files; page routes target index.html.
+      const relativeHref = href.replace(/^\//, '');
+      const isFile = !href.endsWith('/') && Boolean(path.extname(relativeHref));
+      const target = isFile
+        ? path.join(root, 'dist', relativeHref)
+        : path.join(root, 'dist', relativeHref, 'index.html');
       try {
         await access(target);
       } catch {

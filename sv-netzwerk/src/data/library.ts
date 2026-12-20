@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Schäden an Beton-Außentreppen: Abplatzungen, Stufensicherheit und Instandsetzungsgrenzen prüfen',
+    description: 'Wie Abwitterung, Kantenausbrüche, Bewehrungskorrosion, Stufenmaße und Grenzen einer örtlichen Betoninstandsetzung fachlich und kostenmäßig beurteilt werden.',
+    href: '/fachwissen/beton-aussentreppen-abplatzungen-stufensicherheit-instandsetzung/',
+    category: 'Betonbau und Schadenregulierung',
+    tags: ['Außentreppe', 'Betoninstandsetzung', 'Frostschaden', 'Tausalz', 'Bewehrungskorrosion', 'Verkehrssicherheit', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-20',
+    publishedAt: '2026-12-20T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Risse im Estrich: Fugenfunktion, Rissbewegung und Sanierungsgrenzen fachlich prüfen',
     description: 'Wie Estrichaufbau, Rissverlauf, Fugenfunktion, Bewegungen, Belegreife und Grenzen einer örtlichen Reparatur fachlich und kostenmäßig beurteilt werden.',
     href: '/fachwissen/estrichrisse-fugen-rissbewegung-untergrund-sanierungsgrenzen/',
