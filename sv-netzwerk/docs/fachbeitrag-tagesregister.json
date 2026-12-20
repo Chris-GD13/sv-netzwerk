@@ -609,16 +609,19 @@
         "title": "Schäden an Beton-Außentreppen: Abplatzungen, Stufensicherheit und Instandsetzungsgrenzen prüfen",
         "slug": "beton-aussentreppen-abplatzungen-stufensicherheit-instandsetzung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/beton-aussentreppen-abplatzungen-stufensicherheit-instandsetzung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261220-0600",
-        "reserved_at": "2026-12-20T05:03:37.639Z"
+        "reserved_at": "2026-12-20T05:03:37.639Z",
+        "commit": "308ecd0f75aa2df35d7fd5cf5e60b7fe5502cac4",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/50584318090",
+        "verified_at": "2026-12-20T05:20:25.995Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-20T05:03:37.639Z",
+  "updated_at": "2026-12-20T05:20:25.995Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
