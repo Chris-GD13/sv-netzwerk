@@ -619,9 +619,23 @@
       "linkedin": {
         "status": "not-posted"
       }
+    },
+    "2026-12-21": {
+      "publication_id": "2026-12-21-sektionaltore-fahrzeuganprall-verformung-betriebssicherheit-reparaturgrenzen",
+      "article": {
+        "title": "Sektionaltore nach Fahrzeuganprall: Verformung, Betriebssicherheit und Reparaturgrenzen prüfen",
+        "slug": "sektionaltore-fahrzeuganprall-verformung-betriebssicherheit-reparaturgrenzen",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/sektionaltore-fahrzeuganprall-verformung-betriebssicherheit-reparaturgrenzen/",
+        "status": "reserved",
+        "owner": "codex-website-20261221-0600",
+        "reserved_at": "2026-12-21T05:01:52.153Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-20T05:20:25.995Z",
+  "updated_at": "2026-12-21T05:01:52.153Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
