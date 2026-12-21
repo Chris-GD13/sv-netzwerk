@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Sektionaltore nach Fahrzeuganprall: Verformung, Betriebssicherheit und Reparaturgrenzen prüfen',
+    description: 'Wie Anprallspuren, Torblatt, Führung, Antrieb, Sicherheitseinrichtungen und Grenzen einer Teilreparatur fachlich und kostenmäßig beurteilt werden.',
+    href: '/fachwissen/sektionaltore-fahrzeuganprall-verformung-betriebssicherheit-reparaturgrenzen/',
+    category: 'Fenster und Türen',
+    tags: ['Sektionaltor', 'Anprallschaden', 'Torblatt', 'Betriebssicherheit', 'Führungsschienen', 'Instandsetzung', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-21',
+    publishedAt: '2026-12-21T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Schäden an Beton-Außentreppen: Abplatzungen, Stufensicherheit und Instandsetzungsgrenzen prüfen',
     description: 'Wie Abwitterung, Kantenausbrüche, Bewehrungskorrosion, Stufenmaße und Grenzen einer örtlichen Betoninstandsetzung fachlich und kostenmäßig beurteilt werden.',
     href: '/fachwissen/beton-aussentreppen-abplatzungen-stufensicherheit-instandsetzung/',
