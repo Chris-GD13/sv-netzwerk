@@ -643,16 +643,19 @@
         "title": "Spontanbruch von Einscheibensicherheitsglas: Nickelsulfid, Einbauzwängung und Bruchursprung unterscheiden",
         "slug": "esg-spontanbruch-nickelsulfid-einbauzwaengung-bruchursprung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/esg-spontanbruch-nickelsulfid-einbauzwaengung-bruchursprung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261222-0600",
-        "reserved_at": "2026-12-22T05:02:43.971Z"
+        "reserved_at": "2026-12-22T05:02:43.971Z",
+        "commit": "a045bba861ca13cff396c2872cae8c36819db35a",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/50978024533",
+        "verified_at": "2026-12-22T05:17:13.108Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-22T05:02:43.971Z",
+  "updated_at": "2026-12-22T05:17:13.108Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
