@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Spontanbruch von Einscheibensicherheitsglas: Nickelsulfid, Einbauzwängung und Bruchursprung unterscheiden',
+    description: 'Warum der Zerfall von ESG allein keinen Nickelsulfid-Einschluss beweist und wie Bruchursprung, Einbaubedingungen, Heißlagerung und Wiederherstellung fachlich geprüft werden.',
+    href: '/fachwissen/esg-spontanbruch-nickelsulfid-einbauzwaengung-bruchursprung/',
+    category: 'Fenster und Türen',
+    tags: ['Einscheibensicherheitsglas', 'ESG', 'Nickelsulfid', 'Spontanbruch', 'Glasbruch', 'Heißlagerung', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-22',
+    publishedAt: '2026-12-22T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Sektionaltore nach Fahrzeuganprall: Verformung, Betriebssicherheit und Reparaturgrenzen prüfen',
     description: 'Wie Anprallspuren, Torblatt, Führung, Antrieb, Sicherheitseinrichtungen und Grenzen einer Teilreparatur fachlich und kostenmäßig beurteilt werden.',
     href: '/fachwissen/sektionaltore-fahrzeuganprall-verformung-betriebssicherheit-reparaturgrenzen/',
