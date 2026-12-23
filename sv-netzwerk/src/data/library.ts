@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Holzwerkstoffplatten nach Wasserschäden: Quellung, Tragfähigkeit und Austauschgrenzen prüfen',
+    description: 'Wie Plattentyp, Feuchteverteilung, bleibende Quellung, Tragwirkung und hygienischer Zustand die Entscheidung zwischen Trocknung und Austausch bestimmen.',
+    href: '/fachwissen/holzwerkstoffplatten-wasserschaden-quellung-tragfaehigkeit-austauschgrenzen/',
+    category: 'Leitungswasser und Feuchte',
+    tags: ['Holzwerkstoffplatten', 'OSB', 'Spanplatten', 'Wasserschaden', 'Quellung', 'Tragfähigkeit', 'Schadentrocknung', 'Kostenprüfung'],
+    date: '2026-12-23',
+    publishedAt: '2026-12-23T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Spontanbruch von Einscheibensicherheitsglas: Nickelsulfid, Einbauzwängung und Bruchursprung unterscheiden',
     description: 'Warum der Zerfall von ESG allein keinen Nickelsulfid-Einschluss beweist und wie Bruchursprung, Einbaubedingungen, Heißlagerung und Wiederherstellung fachlich geprüft werden.',
     href: '/fachwissen/esg-spontanbruch-nickelsulfid-einbauzwaengung-bruchursprung/',
