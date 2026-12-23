@@ -660,16 +660,19 @@
         "title": "Holzwerkstoffplatten nach Wasserschäden: Quellung, Tragfähigkeit und Austauschgrenzen prüfen",
         "slug": "holzwerkstoffplatten-wasserschaden-quellung-tragfaehigkeit-austauschgrenzen",
         "url": "https://www.sv-netzwerk.eu/fachwissen/holzwerkstoffplatten-wasserschaden-quellung-tragfaehigkeit-austauschgrenzen/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261223-0600",
-        "reserved_at": "2026-12-23T05:04:49.789Z"
+        "reserved_at": "2026-12-23T05:04:49.789Z",
+        "commit": "de426f33f6e71ce90de81276c5fc38cf47fb15b5",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/51253634167",
+        "verified_at": "2026-12-23T05:18:19.607Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-23T05:04:49.789Z",
+  "updated_at": "2026-12-23T05:18:19.607Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
