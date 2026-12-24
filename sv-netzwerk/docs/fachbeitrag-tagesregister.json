@@ -677,16 +677,19 @@
         "title": "Reif und Tauwasser im kalten Dachraum: Feuchtequellen, Luftundichtheiten und Niederschlagseintritt unterscheiden",
         "slug": "reif-tauwasser-kalter-dachraum-luftundichtheiten-niederschlag",
         "url": "https://www.sv-netzwerk.eu/fachwissen/reif-tauwasser-kalter-dachraum-luftundichtheiten-niederschlag/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261224-0600",
-        "reserved_at": "2026-12-24T05:00:49.324Z"
+        "reserved_at": "2026-12-24T05:00:49.324Z",
+        "commit": "f092dc42a4b6f4d21b3a67c2d0cbde3bf31d38f8",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/51514872170",
+        "verified_at": "2026-12-24T05:16:12.179Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-24T05:00:49.324Z",
+  "updated_at": "2026-12-24T05:16:12.179Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
