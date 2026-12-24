@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Reif und Tauwasser im kalten Dachraum: Feuchtequellen, Luftundichtheiten und Niederschlagseintritt unterscheiden',
+    description: 'Wie Reif an der Dachunterseite, Tauwasser, feuchte Raumluft und von außen eingedrungenes Wasser bei winterlichen Dachraumschäden fachlich abgegrenzt werden.',
+    href: '/fachwissen/reif-tauwasser-kalter-dachraum-luftundichtheiten-niederschlag/',
+    category: 'Dach und Gebäudehülle',
+    tags: ['Dachraum', 'Reif', 'Tauwasser', 'Luftdichtheit', 'Feuchteschutz', 'Beweissicherung', 'Schadenabgrenzung', 'Kostenprüfung'],
+    date: '2026-12-24',
+    publishedAt: '2026-12-24T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Holzwerkstoffplatten nach Wasserschäden: Quellung, Tragfähigkeit und Austauschgrenzen prüfen',
     description: 'Wie Plattentyp, Feuchteverteilung, bleibende Quellung, Tragwirkung und hygienischer Zustand die Entscheidung zwischen Trocknung und Austausch bestimmen.',
     href: '/fachwissen/holzwerkstoffplatten-wasserschaden-quellung-tragfaehigkeit-austauschgrenzen/',
