@@ -702,11 +702,14 @@
         "verified_at": "2026-12-25T05:16:52.164Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "reserved",
+        "owner": "codex-linkedin-20261225-manual-1115",
+        "reserved_at": "2026-12-25T10:15:12.489Z",
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/festgefrorene-rolllaeden-blockade-antriebsschaden-vorschaden/"
       }
     }
   },
-  "updated_at": "2026-12-25T05:16:52.164Z",
+  "updated_at": "2026-12-25T10:15:12.489Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
