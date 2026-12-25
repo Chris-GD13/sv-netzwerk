@@ -694,16 +694,19 @@
         "title": "Festgefrorene Rollläden: Blockade, Antriebsschaden und Vorschäden fachlich unterscheiden",
         "slug": "festgefrorene-rolllaeden-blockade-antriebsschaden-vorschaden",
         "url": "https://www.sv-netzwerk.eu/fachwissen/festgefrorene-rolllaeden-blockade-antriebsschaden-vorschaden/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261225-0600",
-        "reserved_at": "2026-12-25T05:01:41.055Z"
+        "reserved_at": "2026-12-25T05:01:41.055Z",
+        "commit": "fa2dfdd68e7a3a10959a529508c2655578b45c62",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/51729269469",
+        "verified_at": "2026-12-25T05:16:52.164Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-25T05:01:41.055Z",
+  "updated_at": "2026-12-25T05:16:52.164Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
