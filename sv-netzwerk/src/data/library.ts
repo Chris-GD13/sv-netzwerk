@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Festgefrorene Rollläden: Blockade, Antriebsschaden und Vorschäden fachlich unterscheiden',
+    description: 'Wie Eisbildung, mechanische Blockade, Antrieb, Steuerung und Vorschäden an Rollläden bei der Schadenaufnahme und Kostenprüfung unterschieden werden.',
+    href: '/fachwissen/festgefrorene-rolllaeden-blockade-antriebsschaden-vorschaden/',
+    category: 'Fenster und Türen',
+    tags: ['Rollladen', 'Frost', 'Festfrierschutz', 'Antrieb', 'Beweissicherung', 'Schadenabgrenzung', 'Kostenprüfung'],
+    date: '2026-12-25',
+    publishedAt: '2026-12-25T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Reif und Tauwasser im kalten Dachraum: Feuchtequellen, Luftundichtheiten und Niederschlagseintritt unterscheiden',
     description: 'Wie Reif an der Dachunterseite, Tauwasser, feuchte Raumluft und von außen eingedrungenes Wasser bei winterlichen Dachraumschäden fachlich abgegrenzt werden.',
     href: '/fachwissen/reif-tauwasser-kalter-dachraum-luftundichtheiten-niederschlag/',
