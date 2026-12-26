@@ -709,9 +709,23 @@
         "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7542171414087327744/",
         "verified_at": "2026-12-25T10:17:28.455Z"
       }
+    },
+    "2026-12-26": {
+      "publication_id": "2026-12-26-frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag",
+      "article": {
+        "title": "Frostschäden am Verblendmauerwerk: Abplatzungen, Fugen und Feuchteeintrag fachlich prüfen",
+        "slug": "frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag/",
+        "status": "reserved",
+        "owner": "codex-website-20261226-0600",
+        "reserved_at": "2026-12-26T04:59:04.463Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-25T10:17:28.455Z",
+  "updated_at": "2026-12-26T04:59:04.463Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
