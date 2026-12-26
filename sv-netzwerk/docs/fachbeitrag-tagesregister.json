@@ -724,11 +724,14 @@
         "verified_at": "2026-12-26T05:15:35.463Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "reserved",
+        "owner": "codex-linkedin-20261226-manual-0948",
+        "reserved_at": "2026-12-26T08:48:38.522Z",
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag/"
       }
     }
   },
-  "updated_at": "2026-12-26T05:15:35.463Z",
+  "updated_at": "2026-12-26T08:48:38.522Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
