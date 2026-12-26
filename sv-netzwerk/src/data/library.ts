@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Frostschäden am Verblendmauerwerk: Abplatzungen, Fugen und Feuchteeintrag fachlich prüfen',
+    description: 'Wie Abplatzungen an Vormauerziegeln, geschädigte Mörtelfugen, Salzablagerungen und Feuchtewege bei der Schadenaufnahme und Instandsetzung unterschieden werden.',
+    href: '/fachwissen/frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag/',
+    category: 'Gebäudehülle und Abdichtung',
+    tags: ['Verblendmauerwerk', 'Klinker', 'Frostschaden', 'Fugen', 'Ausblühungen', 'Feuchteschutz', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-26',
+    publishedAt: '2026-12-26T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Festgefrorene Rollläden: Blockade, Antriebsschaden und Vorschäden fachlich unterscheiden',
     description: 'Wie Eisbildung, mechanische Blockade, Antrieb, Steuerung und Vorschäden an Rollläden bei der Schadenaufnahme und Kostenprüfung unterschieden werden.',
     href: '/fachwissen/festgefrorene-rolllaeden-blockade-antriebsschaden-vorschaden/',
