@@ -738,16 +738,19 @@
         "title": "Elastische Bodenbeläge nach Wasserschäden: Blasen, Ablösungen und Untergrund fachlich prüfen",
         "slug": "elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund",
         "url": "https://www.sv-netzwerk.eu/fachwissen/elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20261227-0600",
-        "reserved_at": "2026-12-27T05:04:54.426Z"
+        "reserved_at": "2026-12-27T05:04:54.426Z",
+        "commit": "297f5938c51aa7a3edfc942719fa6aec87fd018f",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/52060754059",
+        "verified_at": "2026-12-27T05:16:20.383Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2026-12-27T05:04:54.426Z",
+  "updated_at": "2026-12-27T05:16:20.383Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
