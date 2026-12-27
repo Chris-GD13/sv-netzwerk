@@ -15,6 +15,17 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Elastische Bodenbeläge nach Wasserschäden: Blasen, Ablösungen und Untergrund fachlich prüfen',
+    description: 'Wie Blasen, gelöste Bahnen und Fugenveränderungen bei verklebten PVC- und Linoleumbelägen untersucht, Feuchtewege abgegrenzt und Reparaturkosten beurteilt werden.',
+    href: '/fachwissen/elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund/',
+    category: 'Oberflächen und Innenausbau',
+    tags: ['Bodenbelag', 'PVC', 'Linoleum', 'Wasserschaden', 'Klebstoff', 'Belegreife', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-27',
+    publishedAt: '2026-12-27T05:00:00.000Z',
+    type: 'article',
+  },
+
+  {
     title: 'Frostschäden am Verblendmauerwerk: Abplatzungen, Fugen und Feuchteeintrag fachlich prüfen',
     description: 'Wie Abplatzungen an Vormauerziegeln, geschädigte Mörtelfugen, Salzablagerungen und Feuchtewege bei der Schadenaufnahme und Instandsetzung unterschieden werden.',
     href: '/fachwissen/frostschaeden-verblendmauerwerk-abplatzungen-fugen-feuchteeintrag/',
