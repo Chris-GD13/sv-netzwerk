@@ -746,14 +746,16 @@
         "verified_at": "2026-12-27T05:16:20.383Z"
       },
       "linkedin": {
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-linkedin-20261227-0841",
         "reserved_at": "2026-12-27T07:41:55.466Z",
-        "article_url": "https://www.sv-netzwerk.eu/fachwissen/elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund/"
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund/",
+        "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7542857650527522816/",
+        "verified_at": "2026-12-27T07:44:02.696Z"
       }
     }
   },
-  "updated_at": "2026-12-27T07:41:55.466Z",
+  "updated_at": "2026-12-27T07:44:02.696Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
