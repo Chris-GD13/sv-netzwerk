@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Anprallschäden am Wärmedämmverbundsystem: Putz, Armierung und Dämmstoff fachlich prüfen',
+    description: 'Wie örtliche Anprallschäden an verputzten Wärmedämmverbundsystemen untersucht und die Grenzen von Putzreparatur, Dämmstoffersatz und Fassadenanstrich beurteilt werden.',
+    href: '/fachwissen/anprallschaeden-wdvs-putz-armierung-daemmstoff-reparaturgrenzen/',
+    category: 'Gebäudehülle und Abdichtung',
+    tags: ['WDVS', 'Fassade', 'Anprallschaden', 'Armierung', 'Dämmstoff', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-28',
+    publishedAt: '2026-12-28T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Elastische Bodenbeläge nach Wasserschäden: Blasen, Ablösungen und Untergrund fachlich prüfen',
     description: 'Wie Blasen, gelöste Bahnen und Fugenveränderungen bei verklebten PVC- und Linoleumbelägen untersucht, Feuchtewege abgegrenzt und Reparaturkosten beurteilt werden.',
     href: '/fachwissen/elastische-bodenbelaege-wasserschaden-blasen-abloesungen-untergrund/',
