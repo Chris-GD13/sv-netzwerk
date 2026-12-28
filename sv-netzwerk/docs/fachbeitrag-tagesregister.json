@@ -753,9 +753,23 @@
         "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7542857650527522816/",
         "verified_at": "2026-12-27T07:44:02.696Z"
       }
+    },
+    "2026-12-28": {
+      "publication_id": "2026-12-28-anprallschaeden-wdvs-putz-armierung-daemmstoff-reparaturgrenzen",
+      "article": {
+        "title": "Anprallschäden am Wärmedämmverbundsystem: Putz, Armierung und Dämmstoff fachlich prüfen",
+        "slug": "anprallschaeden-wdvs-putz-armierung-daemmstoff-reparaturgrenzen",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/anprallschaeden-wdvs-putz-armierung-daemmstoff-reparaturgrenzen/",
+        "status": "reserved",
+        "owner": "codex-website-20261228-0600",
+        "reserved_at": "2026-12-28T05:04:10.874Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-27T07:44:02.696Z",
+  "updated_at": "2026-12-28T05:04:10.874Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
