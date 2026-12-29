@@ -790,14 +790,16 @@
         "verified_at": "2026-12-29T05:13:21.847Z"
       },
       "linkedin": {
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-linkedin-20261229-1002",
         "reserved_at": "2026-12-29T09:03:33.762Z",
-        "article_url": "https://www.sv-netzwerk.eu/fachwissen/kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung/"
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung/",
+        "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7543602955225309184/",
+        "verified_at": "2026-12-29T09:05:43.737Z"
       }
     }
   },
-  "updated_at": "2026-12-29T09:03:33.762Z",
+  "updated_at": "2026-12-29T09:05:43.737Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
