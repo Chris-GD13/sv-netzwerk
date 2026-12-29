@@ -101,7 +101,7 @@ Die Prüfung beginnt nicht erst am nassen Kellerfenster. Sie muss den gesamten W
 
 ## Quellen und weiterführende Hinweise
 
-Bund, Hochwasserschutzfibel, 9. Auflage, 2022. [Hinweise zur Bauvorsorge](https://www.fib-bund.de/Inhalt/Themen/Hochwasser/2022-02_Hochwasserschutzfibel_9.Auflage.pdf)
+Bund, Hochwasserschutzfibel, 9. Auflage, 2022. [Hinweise zur Bauvorsorge](https://www.publikationen-bundesregierung.de/pp-de/publikationssuche/hochwasserschutz-2156166)
 
 DIN 18533-1:2026-06, Abdichtung von erdberührten Bauteilen, Teil 1. [DIN Media](https://www.dinmedia.de/de/norm/din-18533-1/399850897)
 
@@ -109,7 +109,7 @@ DIN 4095-1:2026-06, Baugrund, Wassereinwirkungen und Dränung, Teil 1. [DIN Medi
 
 DIN 1986-100:2026-11, Entwässerungsanlagen für Gebäude und Grundstücke, Teil 100. [DIN Media](https://www.dinmedia.de/de/norm/din-1986-100/406370783)
 
-ift Rosenheim, Richtlinie FE-07/3, Hochwasserbeständige Abschlüsse, Februar 2025. [Inhaltsverzeichnis und Vorwort](https://shop.ift-rosenheim.de/media/pdf/74/e3/f3/767107_Richtlinie_FE-07_3_Inhaltsverzeichnis.pdf)
+ift Rosenheim, Richtlinie FE-07/3, Hochwasserbeständige Abschlüsse, Februar 2025. [Regelwerksnachweis bei DIN Media](https://www.dinmedia.de/de/technische-regel/ift-richtlinie-fe-07-3/394700754)
 
 ACO, Planungsinformationen zur druckwasserdichten Lichtschachtmontage. [Systeminformationen](https://www.aco.de/produkte/gebaeude/kunststoff-lichtschaechte/planungsinformationen-lichtschaechte/druckwasserdichte-montage-lichtschacht-und-aufstockelement)
 
