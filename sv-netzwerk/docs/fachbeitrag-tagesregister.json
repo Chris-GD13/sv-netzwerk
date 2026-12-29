@@ -775,9 +775,23 @@
         "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7543239126561492993/",
         "verified_at": "2026-12-28T09:00:08.989Z"
       }
+    },
+    "2026-12-29": {
+      "publication_id": "2026-12-29-kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung",
+      "article": {
+        "title": "Wassereintritt über Kellerlichtschächte: Oberflächenwasser, Rückstau und Abdichtungsfehler unterscheiden",
+        "slug": "kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung/",
+        "status": "reserved",
+        "owner": "codex-website-20261229-0600",
+        "reserved_at": "2026-12-29T04:58:05.667Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-28T09:00:08.989Z",
+  "updated_at": "2026-12-29T04:58:05.667Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
