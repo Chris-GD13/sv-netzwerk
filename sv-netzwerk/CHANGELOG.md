@@ -1,3 +1,8 @@
+## 2026-12-29: Fachbeitrag zu Wassereintritt über Kellerlichtschächte
+
+- Fachbeitrag, Bibliothekseintrag, gekennzeichnetes Symbolbild und unveröffentlichter LinkedIn-Begleittext ergänzt.
+- Einordnung von Oberflächenwasser, Rückstau, Abdichtung und Folgeschäden unter Berücksichtigung der aktuellen DIN 1986-100:2026-11.
+
 ## 2026-12-09 – Fachbeitrag zu Vereisung an Wärmepumpen ergänzt
 
 - Neuen Fachbeitrag „Vereisung am Wärmepumpen-Außengerät: Abtaubetrieb, Abflussstörung und Gebäudeschaden trennen“ unter bestätigter Tagesreservierung ergänzt.

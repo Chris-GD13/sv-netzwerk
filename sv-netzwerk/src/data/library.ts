@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Wassereintritt über Kellerlichtschächte: Oberflächenwasser, Rückstau und Abdichtungsfehler unterscheiden',
+    description: 'Wie Wasser in Kellerlichtschächte gelangt, welche Funktion Entwässerung und Fensteranschluss haben und wie sich daraus der notwendige Sanierungsumfang ableiten lässt.',
+    href: '/fachwissen/kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung/',
+    category: 'Naturgefahren und Elementarschäden',
+    tags: ['Lichtschacht', 'Kellerfenster', 'Starkregen', 'Rückstau', 'Abdichtung', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-29',
+    publishedAt: '2026-12-29T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Anprallschäden am Wärmedämmverbundsystem: Putz, Armierung und Dämmstoff fachlich prüfen',
     description: 'Wie örtliche Anprallschäden an verputzten Wärmedämmverbundsystemen untersucht und die Grenzen von Putzreparatur, Dämmstoffersatz und Fassadenanstrich beurteilt werden.',
     href: '/fachwissen/anprallschaeden-wdvs-putz-armierung-daemmstoff-reparaturgrenzen/',
