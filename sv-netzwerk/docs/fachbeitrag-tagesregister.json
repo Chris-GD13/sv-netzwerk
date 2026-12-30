@@ -797,9 +797,23 @@
         "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7543602955225309184/",
         "verified_at": "2026-12-29T09:05:43.737Z"
       }
+    },
+    "2026-12-30": {
+      "publication_id": "2026-12-30-feuerwerksschaeden-gebaeude-brand-sengspuren-folgeschaeden",
+      "article": {
+        "title": "Feuerwerksschäden an Gebäuden: Brand, Sengspuren und Folgeschäden fachlich abgrenzen",
+        "slug": "feuerwerksschaeden-gebaeude-brand-sengspuren-folgeschaeden",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/feuerwerksschaeden-gebaeude-brand-sengspuren-folgeschaeden/",
+        "status": "reserved",
+        "owner": "codex-website-20261230-0600",
+        "reserved_at": "2026-12-30T04:57:58.159Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-29T09:05:43.737Z",
+  "updated_at": "2026-12-30T04:57:58.159Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
