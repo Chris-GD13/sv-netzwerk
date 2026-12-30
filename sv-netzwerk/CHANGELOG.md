@@ -1,3 +1,8 @@
+## 2026-12-30: Fachbeitrag zu Feuerwerksschäden an Gebäuden
+
+- Fachbeitrag, Bibliothekseintrag, gekennzeichnetes Symbolbild und unveröffentlichter LinkedIn-Begleittext ergänzt.
+- Brand, Sengspuren, Rußablagerungen, Bauteilfunktionen und Wiederherstellung unter Berücksichtigung der GDV-Musterbedingungen VGB 2022 und der DGUV Regel 101-004 fachlich abgegrenzt.
+
 ## 2026-12-29: Fachbeitrag zu Wassereintritt über Kellerlichtschächte
 
 - Fachbeitrag, Bibliothekseintrag, gekennzeichnetes Symbolbild und unveröffentlichter LinkedIn-Begleittext ergänzt.

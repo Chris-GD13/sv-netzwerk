@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Feuerwerksschäden an Gebäuden: Brand, Sengspuren und Folgeschäden fachlich abgrenzen',
+    description: 'Wie thermische Schäden, Rußablagerungen und verdeckte Folgeschäden nach Feuerwerk an Balkonen, Fassaden und Dächern sachverständig beurteilt werden.',
+    href: '/fachwissen/feuerwerksschaeden-gebaeude-brand-sengspuren-folgeschaeden/',
+    category: 'Brand und Kontamination',
+    tags: ['Feuerwerk', 'Brandschaden', 'Sengschaden', 'Fassade', 'Ruß', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2026-12-30',
+    publishedAt: '2026-12-30T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Wassereintritt über Kellerlichtschächte: Oberflächenwasser, Rückstau und Abdichtungsfehler unterscheiden',
     description: 'Wie Wasser in Kellerlichtschächte gelangt, welche Funktion Entwässerung und Fensteranschluss haben und wie sich daraus der notwendige Sanierungsumfang ableiten lässt.',
     href: '/fachwissen/kellerlichtschaechte-wassereintritt-oberflaechenwasser-rueckstau-abdichtung/',
