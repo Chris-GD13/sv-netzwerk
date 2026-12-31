@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Vorschäden am Kellerfenster nach Rückstau: Altfeuchte und neue Folgeschäden abgrenzen',
+    description: 'Wie sich bei einem bereits undichten Kellerfenster alte Feuchteschäden, neue Durchfeuchtung und ereignisbedingte Wiederherstellungskosten nachvollziehbar unterscheiden lassen.',
+    href: '/fachwissen/kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden/',
+    category: 'Leitungswasser und Feuchte',
+    tags: ['Rückstau', 'Kellerfenster', 'Vorschaden', 'Altfeuchte', 'Beweissicherung', 'Feuchtemessung', 'Kostenprüfung'],
+    date: '2026-12-31',
+    publishedAt: '2026-12-31T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Feuerwerksschäden an Gebäuden: Brand, Sengspuren und Folgeschäden fachlich abgrenzen',
     description: 'Wie thermische Schäden, Rußablagerungen und verdeckte Folgeschäden nach Feuerwerk an Balkonen, Fassaden und Dächern sachverständig beurteilt werden.',
     href: '/fachwissen/feuerwerksschaeden-gebaeude-brand-sengspuren-folgeschaeden/',
