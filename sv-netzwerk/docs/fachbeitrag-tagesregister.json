@@ -834,11 +834,14 @@
         "verified_at": "2026-12-31T05:21:17.071Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "reserved",
+        "owner": "codex-linkedin-20261231-0839",
+        "reserved_at": "2026-12-31T07:39:35.719Z",
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden/"
       }
     }
   },
-  "updated_at": "2026-12-31T05:21:17.071Z",
+  "updated_at": "2026-12-31T07:39:35.719Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
