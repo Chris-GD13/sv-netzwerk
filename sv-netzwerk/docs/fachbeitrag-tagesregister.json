@@ -819,9 +819,23 @@
         "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7543979120548929536/",
         "verified_at": "2026-12-30T10:00:13.379Z"
       }
+    },
+    "2026-12-31": {
+      "publication_id": "2026-12-31-kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden",
+      "article": {
+        "title": "Vorschäden am Kellerfenster nach Rückstau: Altfeuchte und neue Folgeschäden abgrenzen",
+        "slug": "kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden",
+        "url": "https://www.sv-netzwerk.eu/fachwissen/kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden/",
+        "status": "reserved",
+        "owner": "codex-website-20261231-0600",
+        "reserved_at": "2026-12-31T05:05:18.467Z"
+      },
+      "linkedin": {
+        "status": "not-posted"
+      }
     }
   },
-  "updated_at": "2026-12-30T10:00:13.379Z",
+  "updated_at": "2026-12-31T05:05:18.467Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
