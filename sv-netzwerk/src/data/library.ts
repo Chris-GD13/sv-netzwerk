@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Streusalz auf Natursteinpflaster: Salzschäden, Frost und mechanische Beschädigungen unterscheiden',
+    description: 'Wie Abwitterungen, Ausblühungen, Kantenausbrüche und Verformungen an Natursteinpflaster nach dem Winter untersucht und schadenbedingte Reparaturkosten abgegrenzt werden.',
+    href: '/fachwissen/streusalz-natursteinpflaster-salzschaden-frost-mechanische-beschaedigung/',
+    category: 'Bau und Schadenregulierung',
+    tags: ['Naturstein', 'Pflaster', 'Streusalz', 'Frostschaden', 'Winterdienst', 'Beweissicherung', 'Kostenprüfung'],
+    date: '2027-01-01',
+    publishedAt: '2027-01-01T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Vorschäden am Kellerfenster nach Rückstau: Altfeuchte und neue Folgeschäden abgrenzen',
     description: 'Wie sich bei einem bereits undichten Kellerfenster alte Feuchteschäden, neue Durchfeuchtung und ereignisbedingte Wiederherstellungskosten nachvollziehbar unterscheiden lassen.',
     href: '/fachwissen/kellerfenster-rueckstau-vorschaden-altfeuchte-mehrschaden/',
