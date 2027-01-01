@@ -18,8 +18,8 @@ publication:
   publishedAt: 2026-08-22
   status: published
 seo:
-  title: "Interdisziplinäres Sachverständigennetzwerk im Schadenfall"
-  description: "Wie interdisziplinäre Fachkoordination und eine Gutachter-Plattform komplexe Schadenfälle belastbar strukturieren."
+  title: "Sachverständigennetzwerk für komplexe Schäden"
+  description: "Wie Sachverständige, Regulierer und Fachfirmen komplexe Schäden gemeinsam prüfen: Zuständigkeiten, Fachbefunde und prüffähige Plattformprozesse."
   canonical: "https://www.sv-netzwerk.eu/fachwissen/interdisziplinaeres-sachverstaendigennetzwerk-gutachter-plattform-schadenregulierung/"
   noindex: false
 ---
