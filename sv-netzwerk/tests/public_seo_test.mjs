@@ -48,4 +48,22 @@ for (const url of urls) {
     assert(image.startsWith('https://'), `Vorschaubild muss absolut sein: ${url}`);
   }
 }
+// Verify home structured data and deliberately placed indexability links.
+const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const schemas = [...home.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+const org = schemas.find((value) => value['@type'] === 'Organization');
+const website = schemas.find((value) => value['@type'] === 'WebSite');
+assert.equal(org?.['@id'], origin + '#organization', 'Startseite: Organization fehlt');
+assert.equal(website?.publisher?.['@id'], org['@id'], 'Startseite: WebSite publisher fehlt');
+for (const href of ['/schadenarten/gebaeude/', '/schadenarten/fenster-fassade/']) {
+  assert(home.includes('href="' + href + '"'), 'Wichtiger Schadenart-Link fehlt: ' + href);
+}
+const elementar = fs.readFileSync(path.join(dist, 'schadenarten/elementar/index.html'), 'utf8');
+const gebaeude = fs.readFileSync(path.join(dist, 'schadenarten/gebaeude/index.html'), 'utf8');
+const plattform = fs.readFileSync(path.join(dist, 'gutachter-plattform/index.html'), 'utf8');
+const starkregenUrl = '/fachwissen/starkregen-rueckstau-schadenaufnahme-regulierung-2026-07-20-morning/';
+const netzwerkUrl = '/fachwissen/interdisziplinaeres-sachverstaendigennetzwerk-gutachter-plattform-schadenregulierung/';
+for (const [html, href] of [[elementar, starkregenUrl], [gebaeude, netzwerkUrl], [plattform, netzwerkUrl]]) {
+  assert(html.includes('href="' + href + '"'), 'Wichtiger Fachartikel-Link fehlt: ' + href);
+}
 console.log(`Public SEO: ${urls.length} Sitemap-Seiten, eindeutige Suchmetadaten und ${checkedLinks} interne Links geprüft.`);

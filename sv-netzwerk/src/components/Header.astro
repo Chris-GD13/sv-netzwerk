@@ -11,8 +11,8 @@ const currentPath = Astro.url.pathname;
 
 <header class="site-header" data-site-header>
   <div class="sv-container site-header__bar">
-    <a class="site-brand" href="/" aria-label="SV-Netzwerk – Startseite">
-      <img class="site-brand__logo" src={logoSrc.src} alt="" width="260" height="46" />
+    <a class="site-brand" href="/">
+      <img class="site-brand__logo" src={logoSrc.src} alt="SV-Netzwerk – Startseite" width="260" height="46" />
     </a>
 
     <Navigation items={navigation} currentPath={currentPath} />

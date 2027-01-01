@@ -1,5 +1,7 @@
 ---
 import SEO from '../components/SEO.astro';
+import { site } from '../data/site';
+import { organizationId, organizationSchema } from '../utils/organization-schema';
 import PerformanceHints from '../components/PerformanceHints.astro';
 import AccessibilityStatus from '../components/AccessibilityStatus.astro';
 import Header from '../components/Header.astro';
@@ -14,6 +16,15 @@ import '../styles/public-refresh.css';
 
 interface Props { title: string; description: string }
 const props = Astro.props;
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}#website`,
+  name: site.name,
+  url: site.url,
+  publisher: { '@id': organizationId },
+  inLanguage: 'de',
+};
 ---
 
 <!doctype html>
@@ -26,6 +37,7 @@ const props = Astro.props;
     <meta name="color-scheme" content="light" />
     <PerformanceHints />
     <SEO {...props} />
+    {[organizationSchema, websiteSchema].map((schema) => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
   </head>
   <body class="home-v4 public-site">
     <a class="skip-link" href="#main-content">Zum Inhalt springen</a>

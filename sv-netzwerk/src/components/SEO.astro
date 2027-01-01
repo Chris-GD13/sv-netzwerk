@@ -4,8 +4,10 @@ interface Props { title: string; description: string; canonical?: string; image?
 const { title, description, canonical = new URL(Astro.url.pathname, site.url).toString(), image = `${site.url}/og-default.svg`, imageAlt = 'SV-Netzwerk Fachbeitrag', type = 'website', noindex = false, robotsContent = 'noindex,follow' } = Astro.props;
 const absoluteImage = new URL(image, site.url).toString();
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+// Preserve editorial meaning: omit the optional brand suffix rather than cutting a title.
+const searchTitle = title.includes(site.name) || fullTitle.length <= 60 ? fullTitle : title;
 ---
-<title>{fullTitle}</title>
+<title>{searchTitle}</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />

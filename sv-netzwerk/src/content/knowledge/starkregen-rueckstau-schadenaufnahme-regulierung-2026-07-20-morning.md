@@ -19,8 +19,8 @@ publication:
   updatedAt: 2026-08-09
   status: published
 seo:
-  title: "Starkregen und Rückstau: Schadenaufnahme und Regulierung"
-  description: "Starkregen und Rückstau: Vorgehen für Schadenaufnahme, Plausibilitätsprüfung, Dokumentation, Sanierungssteuerung und belastbare Regulierung bei hoher Schadenfrequenz."
+  title: "Starkregen und Rückstau: Schadenregulierung"
+  description: "Schäden nach Starkregen und Rückstau aufnehmen, Eintrittswege und Vorschäden abgrenzen, Maßnahmen dokumentieren und Regulierung koordinieren."
   canonical: "https://www.sv-netzwerk.eu/fachwissen/starkregen-rueckstau-schadenaufnahme-regulierung-2026-07-20-morning/"
   image: "https://www.sv-netzwerk.eu/assets/images/linkedin/starkregen-rueckstau-schadenaufnahme-regulierung-2026-07-20-morning.svg"
   imageAlt: "Symbolbild: Starkregen und Rückstau im Kontext der Schadenregulierung und Kumulschadensteuerung"

@@ -6,6 +6,7 @@ import FeatureCard from '../../components/FeatureCard.astro';
 import ExpertCard from '../../components/platform/ExpertCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { damageTypes } from '../../data/damage-types';
+import { organizationId } from '../../utils/organization-schema';
 import { experts } from '../../data/experts';
 import { damageSearchContent } from '../../data/damage-search-content';
 import { getCollection } from 'astro:content';
@@ -18,7 +19,7 @@ const copy = damageSearchContent[item.slug];
 const relatedExperts=experts.filter((expert)=>expert.status === 'active' && (copy?.experts ?? item.relatedExperts).includes(expert.slug));
 const knowledge = filterPublishedKnowledgeItems((await getCollection('knowledge')).filter((entry) => entry.data.publication.status === 'published'));
 const relatedArticles = knowledge.filter((entry) => (copy?.articles ?? item.relatedKnowledge).includes(entry.id));
-const serviceSchema = {'@context':'https://schema.org','@type':'Service',name:copy?.h1 ?? item.title,description:copy?.description ?? item.description,serviceType:item.title,areaServed:'DE',provider:{'@id':'https://www.sv-netzwerk.eu/#organization'},url:new URL(`/schadenarten/${item.slug}/`,Astro.site).toString()};
+const serviceSchema = {'@context':'https://schema.org','@type':'Service',name:copy?.h1 ?? item.title,description:copy?.description ?? item.description,serviceType:item.title,areaServed:'DE',provider:{'@id':organizationId},url:new URL(`/schadenarten/${item.slug}/`,Astro.site).toString()};
 ---
 <BaseLayout title={copy?.title ?? item.seoTitle} description={copy?.description ?? item.seoDescription} structuredData={serviceSchema} breadcrumbs={[{label:'Start',href:'/'},{label:'Schadenarten',href:'/schadenarten/'},{label:item.shortTitle}]}>
   <Hero compact eyebrow="Gutachten und technische Schadenbewertung" title={copy?.h1 ?? item.title} text={copy?.intro ?? item.description} primaryLabel="Schaden prüfen lassen" primaryHref="/schaden-melden/" secondaryLabel="Experten in Ihrer Region" secondaryHref="/regionen/" />

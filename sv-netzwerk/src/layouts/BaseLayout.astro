@@ -8,6 +8,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PerformanceHints from '../components/PerformanceHints.astro';
 import AccessibilityStatus from '../components/AccessibilityStatus.astro';
 import { site } from '../data/site';
+import { organizationSchema } from '../utils/organization-schema';
 import '../styles/global.css';
 import '../styles/header.css';
 import '../styles/navigation.css';
@@ -29,34 +30,6 @@ interface Props {
 }
 
 const props = Astro.props;
-const organizationId = `${site.url.replace(/\/$/, '')}#organization`;
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  '@id': organizationId,
-  name: site.registeredName,
-  alternateName: site.legalName,
-  url: site.url,
-  logo: `${site.url}/apple-touch-icon.png`,
-  email: site.email,
-  telephone: site.phone,
-  sameAs: site.sameAs,
-  contactPoint: {
-    '@type': 'ContactPoint',
-    name: site.authorizedRepresentative.name,
-    contactType: site.authorizedRepresentative.role,
-    email: site.email,
-    telephone: site.phone,
-  },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address[0],
-    postalCode: '73432',
-    addressLocality: 'Aalen',
-    addressCountry: 'DE',
-  },
-};
-
 const breadcrumbItems = (props.breadcrumbs ?? []).map((item, index) => {
   const node: Record<string, unknown> = {
     '@type': 'ListItem',
