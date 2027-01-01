@@ -81,7 +81,8 @@ export const damageSearchContent: Record<string, DamageSearchContent> = {
     ],
     "articles": [
       "starkregen-rueckstau-eintrittswege-rueckstauebene-schadenbereiche",
-      "starkregen-rueckstau-schadenaufnahme-regulierung"
+      "starkregen-rueckstau-schadenaufnahme-regulierung",
+      "starkregen-rueckstau-schadenaufnahme-regulierung-2026-07-20-morning"
     ]
   },
   "schimmel": {
@@ -126,7 +127,7 @@ export const damageSearchContent: Record<string, DamageSearchContent> = {
   },
   "fenster-fassade": {
     "h1": "Gutachter für Fenster-, Glas-, Türen- und Fassadenschäden",
-    "title": "Fenster und Glas: Gutachter für Schäden und Reparatur",
+    "title": "Fenster und Fassade: Gutachter für Schäden",
     "description": "Fenster-, Glas-, Türen- und Fassadenschäden beurteilen lassen: Verglasung, Rahmen, Beschläge, Anschlüsse und Oberflächen auf Reparaturfähigkeit prüfen.",
     "intro": "Bei Glasschäden, beschädigten Türen, undichten Fenstern oder Fassadenschäden ist der betroffene Teil genau zu bestimmen. Verglasung, Rahmen, Beschlag, Befestigung und Anschluss werden getrennt aufgenommen und bewertet.",
     "insuredTitle": "Für Eigentümer und Versicherungsnehmer",
@@ -207,7 +208,7 @@ export const damageSearchContent: Record<string, DamageSearchContent> = {
   },
   "gebaeude": {
     "h1": "Sachverständige und Gutachter für Gebäudeschäden",
-    "title": "Gebäudeschaden Gutachter: Ursache, Umfang und Kosten",
+    "title": "Gebäudeschäden: Gutachter für Ursache und Kosten",
     "description": "Gebäudeschäden fachlich bewerten: Bauteile, Ursachen, Wiederherstellungsumfang und Kosten. Gutachten und technische Prüfung für Eigentümer und Versicherer.",
     "intro": "Gebäudeschäden betreffen häufig mehrere Aufbauten und Gewerke. Wir ordnen die Befunde nach Bauteil und Einwirkung, klären die technischen Fragen und führen den erforderlichen Maßnahmenumfang mit den zugehörigen Kosten zusammen.",
     "insuredTitle": "Für Eigentümer und Versicherungsnehmer",
@@ -223,7 +224,9 @@ export const damageSearchContent: Record<string, DamageSearchContent> = {
     ],
     "articles": [
       "prueffaehige-dokumentation",
-      "plausibilitaetspruefung-schadenbild-kausalitaet"
+      "plausibilitaetspruefung-schadenbild-kausalitaet",
+      "interdisziplinaeres-sachverstaendigennetzwerk-gutachter-plattform-schadenregulierung",
+      "starkregen-rueckstau-schadenaufnahme-regulierung-2026-07-20-morning"
     ]
   }
 };
