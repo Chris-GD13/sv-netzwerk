@@ -848,16 +848,19 @@
         "title": "Streusalz auf Natursteinpflaster: Salzschäden, Frost und mechanische Beschädigungen unterscheiden",
         "slug": "streusalz-natursteinpflaster-salzschaden-frost-mechanische-beschaedigung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/streusalz-natursteinpflaster-salzschaden-frost-mechanische-beschaedigung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20270101-0600",
-        "reserved_at": "2027-01-01T05:06:25.393Z"
+        "reserved_at": "2027-01-01T05:06:25.393Z",
+        "commit": "5c8063bc87038f585313ca0fb2ed304ff6c9d6c9",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/53092733649",
+        "verified_at": "2027-01-01T05:18:25.139Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2027-01-01T05:06:25.393Z",
+  "updated_at": "2027-01-01T05:18:25.139Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
