@@ -856,11 +856,14 @@
         "verified_at": "2027-01-01T05:18:25.139Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "reserved",
+        "owner": "codex-linkedin-20270101-0700",
+        "reserved_at": "2027-01-01T06:06:59.139Z",
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/streusalz-natursteinpflaster-salzschaden-frost-mechanische-beschaedigung/"
       }
     }
   },
-  "updated_at": "2027-01-01T05:18:25.139Z",
+  "updated_at": "2027-01-01T06:06:59.139Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
