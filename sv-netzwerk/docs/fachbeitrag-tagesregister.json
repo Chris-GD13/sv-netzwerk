@@ -870,16 +870,19 @@
         "title": "Frostschäden an jungem Beton: Erhärtung, Gefügeschäden und Instandsetzung beurteilen",
         "slug": "frostschaeden-junger-beton-erhaertung-gefuegeschaeden-instandsetzung",
         "url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-junger-beton-erhaertung-gefuegeschaeden-instandsetzung/",
-        "status": "reserved",
+        "status": "published-verified",
         "owner": "codex-website-20270102-0600",
-        "reserved_at": "2027-01-02T05:01:04.303Z"
+        "reserved_at": "2027-01-02T05:01:04.303Z",
+        "commit": "2b6690cb5d9eec72378ecabce6cb57018291c9f6",
+        "run_url": "https://github.com/Chris-GD13/sv-netzwerk/actions/runs/53251855487",
+        "verified_at": "2027-01-02T05:14:52.663Z"
       },
       "linkedin": {
         "status": "not-posted"
       }
     }
   },
-  "updated_at": "2027-01-02T05:01:04.303Z",
+  "updated_at": "2027-01-02T05:14:52.663Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
