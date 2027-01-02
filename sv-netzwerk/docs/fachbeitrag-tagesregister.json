@@ -878,11 +878,14 @@
         "verified_at": "2027-01-02T05:14:52.663Z"
       },
       "linkedin": {
-        "status": "not-posted"
+        "status": "reserved",
+        "owner": "codex-linkedin-20270102-0700",
+        "reserved_at": "2027-01-02T06:04:10.448Z",
+        "article_url": "https://www.sv-netzwerk.eu/fachwissen/frostschaeden-junger-beton-erhaertung-gefuegeschaeden-instandsetzung/"
       }
     }
   },
-  "updated_at": "2027-01-02T05:14:52.663Z",
+  "updated_at": "2027-01-02T06:04:10.448Z",
   "entries": {
     "2026-11-11": {
       "publication_id": "2026-11-11-naturgefahrenschaden-holzkonstruktion-feuchte-tragfaehigkeit-rueckbau",
