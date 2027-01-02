@@ -15,6 +15,16 @@ export type LibraryItem = {
 
 export const library: LibraryItem[] = [
   {
+    title: 'Frostschäden an jungem Beton: Erhärtung, Gefügeschäden und Instandsetzung beurteilen',
+    description: 'Wie Frühfrost an Betonbauteilen von verzögerter Erhärtung und Ausführungsmängeln unterschieden wird, welche Materialprüfungen notwendig sind und wie sich Reparaturkosten abgrenzen lassen.',
+    href: '/fachwissen/frostschaeden-junger-beton-erhaertung-gefuegeschaeden-instandsetzung/',
+    category: 'Bau und Schadenregulierung',
+    tags: ['Beton', 'Frostschaden', 'Bauausführung', 'Nachbehandlung', 'Beweissicherung', 'Tragwerk', 'Kostenprüfung'],
+    date: '2027-01-02',
+    publishedAt: '2027-01-02T05:00:00.000Z',
+    type: 'article',
+  },
+  {
     title: 'Streusalz auf Natursteinpflaster: Salzschäden, Frost und mechanische Beschädigungen unterscheiden',
     description: 'Wie Abwitterungen, Ausblühungen, Kantenausbrüche und Verformungen an Natursteinpflaster nach dem Winter untersucht und schadenbedingte Reparaturkosten abgegrenzt werden.',
     href: '/fachwissen/streusalz-natursteinpflaster-salzschaden-frost-mechanische-beschaedigung/',

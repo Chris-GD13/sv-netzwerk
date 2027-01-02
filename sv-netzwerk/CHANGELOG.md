@@ -1,3 +1,8 @@
+## 2027-01-02: Fachbeitrag zu Frostschäden an jungem Beton
+
+- Beitrag, Bibliothekseintrag, gekennzeichnetes Symbolbild und vorbereiteten LinkedIn-Text ergänzt.
+- Verzögerte Erhärtung, Frühfrost, Ausführungsmängel, Baustellenprüfung und Kostenabgrenzung fachlich unterschieden.
+
 ## 2026-12-30: Fachbeitrag zu Feuerwerksschäden an Gebäuden
 
 - Fachbeitrag, Bibliothekseintrag, gekennzeichnetes Symbolbild und unveröffentlichter LinkedIn-Begleittext ergänzt.
